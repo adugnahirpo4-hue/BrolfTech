@@ -959,8 +959,8 @@ header .shop-icon > .dropdown:hover {
 header .shop-icon > .dropdown::after {
 	position: absolute;
 	top: 100%;
-	right: -8px;
-	left: -8px;
+	left: calc(50% - 6px);
+	width: 12px;
 	height: 18px;
 	content: "";
 }
@@ -1913,6 +1913,10 @@ footer {
 		top: calc(100% + 84px);
 	}
 
+	header .shop-icon > .dropdown::after {
+		height: 90px;
+	}
+
 	header .container {
 		grid-template-columns: minmax(190px, 1fr) auto;
 		gap: 16px 24px;
@@ -2093,6 +2097,10 @@ footer {
 	header .shop-icon > .dropdown > .dropdown-menu {
 		top: calc(100% + 126px);
 		max-width: calc(100vw - 32px);
+	}
+
+	header .shop-icon > .dropdown::after {
+		height: 132px;
 	}
 
 	header .shop-icon > .dropdown:nth-child(1) > .dropdown-menu {
