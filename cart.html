@@ -1,151 +1,140 @@
 <!DOCTYPE html>
 <html lang="en">
-
+ 
  	<head>
- 		<!-- Meta Tags -->
+  		<!-- Meta Tags -->
 		<meta charset="UTF-8">
 		<meta name="author" content="Kamran Mubarik">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<!-- Title -->
- 		<title>E-Commerce Online Shop</title>
- 		<!-- Style Sheet -->
+		<title>E-Commerce Online Shop</title>
+		<!-- Style Sheet -->
 		<link rel="stylesheet" type="text/css" href="assets/css/style.css" />
 		<!-- Javascript -->	
 		<script type="text/javascript" src="assets/js/jquery.min.js"></script>
-  		<script>
-  			$(document).ready(function(){
-  				
-  				$('.prev').on("click", function(){
+   		<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+   		<script>		   
+   			$( function() {
+   			    $( "#slider-range" ).slider({
+			      range: true,
+			      min: 0,
+			      max: 10000,
+			      values: [ 1000, 3000 ],
+			      slide: function( event, ui ) {
+			        $( "#amount" ).val( "Rs." + ui.values[ 0 ] + " - Rs." + ui.values[ 1 ] );
+			      }
+			    });
+			    $( "#amount" ).val( "Rs." + $( "#slider-range" ).slider( "values", 0 ) +
+			      " - Rs." + $( "#slider-range" ).slider( "values", 1 ) );
+			});
+		 </script>
+  	</head>
+ <body>
 
-  					var prev = $(this).closest('.qty').find("input").val();
-  					
-  					if (prev == 1) {
-  						$(this).closest('.qty').find("input").val('1');
-  					}else{
-  						var prevVal = prev - 1;
-  						$(this).closest('.qty').find("input").val(prevVal);
-  					}  					
-  				});
-  				$('.next').on("click", function(){
+ <header>
+ 	<div class="container">
+ 		<div class="brand">
+ 			<div class="logo">
+ 				<a href="index.html">
+ 					<img src="assets/images/icons/online_shopping.png">
+ 					<div class="logo-text">
+ 						<p class="big-logo">Ecommerce</p>
+ 						<p class="small-logo">online shop</p>
+ 					</div>
+ 				</a>
+ 			</div> <!-- logo -->
+ 			<div class="shop-icon">
+ 				<div class="dropdown">
+ 					<img src="assets/images/icons/account.png">
+ 					<div class="dropdown-menu">
+ 						<ul>
+ 							<li><a href="account.html">My Account</a></li>
+ 							<li><a href="orders.html">My Orders</a></li>
+ 						</ul>
+ 					</div>
+ 				</div>
+ 				<div class="dropdown">
+ 					<img src="assets/images/icons/heart.png">
+ 					<div class="dropdown-menu wishlist-item">
+ 						<table border="1">
+ 							<thead>
+ 								<tr>
+ 									<th>Image</th>
+ 									<th>Product Name</th>
+ 								</tr>
+ 							</thead>
+ 							<tbody>
+ 								<tr>
+ 									<td><img src="assets/images/product/img1.jpg"></td>
+ 									<td>product name</td>
+ 								</tr>
+ 								<tr>
+ 									<td><img src="assets/images/product/img2.jpg"></td>
+ 									<td>product name</td>
+ 								</tr>
+ 							</tbody>
+ 						</table>
+ 					</div>
+ 				</div>
+ 				<div class="dropdown">
+ 					<img src="assets/images/icons/shopping_cart.png">
+ 					<div class="dropdown-menu cart-item">
+ 						<table border="1">
+ 							<thead>
+ 								<tr>
+ 									<th>Image</th>
+ 									<th>Product Name</th>
+ 									<th class="center">Price</th>
+ 									<th class="center">Qty.</th>
+ 									<th class="center">Amount</th>
+ 								</tr>
+ 							</thead>
+ 							<tbody>
+ 								<tr>
+ 									<td><img src="assets/images/product/img1.jpg"></td>
+ 									<td>product name</td>
+ 									<td class="center">1200</td>
+ 									<td class="center">2</td>
+ 									<td class="center">2400</td>
+ 								</tr>
+ 								<tr>
+ 									<td><img src="assets/images/product/img2.jpg"></td>
+ 									<td>product name</td>
+ 									<td class="center">1500</td>
+ 									<td class="center">2</td>
+ 									<td class="center">3000</td>
+ 								</tr>
+ 							</tbody>
+ 						</table>
+ 					</div>
+ 				</div>
+ 			</div> <!-- shop icons -->
+ 			<div class="mobile-menu-btn">
+ 				<span></span>
+ 				<span></span>
+ 				<span></span>
+ 			</div>
+ 		</div> <!-- brand -->
 
-  					var next = $(this).closest('.qty').find("input").val();
-  					
-  					if (next == 10) {
-  						$(this).closest('.qty').find("input").val('10');
-  					}else{
-  						var nextVal = ++next;
-  						$(this).closest('.qty').find("input").val(nextVal);
-  					}  					
-  				});
-  			});
-  		</script>
- 	</head>
-<body>
+ 		<nav>
+ 			<ul>
+ 				<li><a href="index.html">Home</a></li>
+ 				<li><a href="shop.html">Shop</a></li>
+ 				<li><a href="about.html">About</a></li>
+ 				<li><a href="contact.html">Contact</a></li>
+ 			</ul>
+ 		</nav>
 
-<header>
-	<div class="container">
-		<div class="brand">
-			<div class="logo">
-				<a href="index.html">
-					<img src="assets/images/icons/online_shopping.png">
-					<div class="logo-text">
-						<p class="big-logo">Ecommerce</p>
-						<p class="small-logo">online shop</p>
-					</div>
-				</a>
-			</div> <!-- logo -->
-			<div class="shop-icon">
-				<div class="dropdown">
-					<img src="assets/images/icons/account.png">
-					<div class="dropdown-menu">
-						<ul>
-							<li><a href="account.html">My Account</a></li>
-							<li><a href="orders.html">My Orders</a></li>
-						</ul>
-					</div>
-				</div>
-				<div class="dropdown">
-					<img src="assets/images/icons/heart.png">
-					<div class="dropdown-menu wishlist-item">
-						<table border="1">
-							<thead>
-								<tr>
-									<th>Image</th>
-									<th>Product Name</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td><img src="assets/images/product/img1.jpg"></td>
-									<td>product name</td>
-								</tr>
-								<tr>
-									<td><img src="assets/images/product/img2.jpg"></td>
-									<td>product name</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-				</div>
-				<div class="dropdown">
-					<img src="assets/images/icons/shopping_cart.png">
-					<div class="dropdown-menu cart-item">
-						<table border="1">
-							<thead>
-								<tr>
-									<th>Image</th>
-									<th>Product Name</th>
-									<th class="center">Price</th>
-									<th class="center">Qty.</th>
-									<th class="center">Amount</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td><img src="assets/images/product/img1.jpg"></td>
-									<td>product name</td>
-									<td class="center">1200</td>
-									<td class="center">2</td>
-									<td class="center">2400</td>
-								</tr>
-								<tr>
-									<td><img src="assets/images/product/img2.jpg"></td>
-									<td>product name</td>
-									<td class="center">1500</td>
-									<td class="center">2</td>
-									<td class="center">3000</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-				</div>
-			</div> <!-- shop icons -->
-			<div class="mobile-menu-btn">
-				<span></span>
-				<span></span>
-				<span></span>
-			</div>
-		</div> <!-- brand -->
-
-		<nav>
-			<ul>
-				<li><a href="index.html">Home</a></li>
-				<li><a href="shop.html">Shop</a></li>
-				<li><a href="about.html">About</a></li>
-				<li><a href="contact.html">Contact</a></li>
-			</ul>
-		</nav>
-
-		<div class="search-bar">
-			<form>
-				<div class="form-group">
-					<input type="text" class="form-control" name="search" placeholder="Search">
-					<img src="assets/images/icons/search.png">
-				</div>
-			</form>
-		</div>
-	</div> <!-- container -->
-</header> <!-- header -->
+ 		<div class="search-bar">
+ 			<form>
+ 				<div class="form-group">
+ 					<input type="text" class="form-control" name="search" placeholder="Search">
+ 					<img src="assets/images/icons/search.png">
+ 				</div>
+ 			</form>
+ 		</div>
+ 	</div> <!-- container -->
+ </header> <!-- header -->
 
 	<div class="container">
 		<main>
@@ -165,64 +154,19 @@
 					<table>
 						<thead>
 							<tr>
-								<th colspan="3">Cart Items</th>
+								<th colspan="5">Cart Items</th>
+							</tr>
+							<tr>
+								<th>Image</th>
+								<th>Product Name</th>
+								<th class="center">Price</th>
+								<th class="center">Qty.</th>
+								<th class="center">Amount</th>
+								<th></th>
 							</tr>
 						</thead>
-						<tbody>
-							<tr>
-								<td style="width: 20%;"><img src="assets/images/product/img1.jpg"></td>
-								<td style="width: 60%;">
-									<h2>Product Title</h2>
-									<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-									<br>
-									<h3>Price: Rs.1200</h3>
-									<br>
-									<a href="">x</a> Remove
-								</td>
-								<td class="qty" style="width: 15%;">
-									<div class="prev">-</div>
-									<div class="next">+</div>
-									<input type="number" name="cartNumber" class="cartNumber" value="1" min="1" max="10">
-									<br><br>
-									<h3>Rs.1200</h3>
-								</td>
-							</tr>
-							<tr>
-								<td style="width: 20%;"><img src="assets/images/product/img2.jpg"></td>
-								<td style="width: 60%;">
-									<h2>Product Title</h2>
-									<p >Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-									<br>
-									<h3>Price: Rs.1200</h3>
-									<br>
-									<a href="">x</a> Remove
-								</td>
-								<td class="qty" style="width: 15%;">
-									<div class="prev">-</div>
-									<div class="next">+</div>
-									<input type="number" name="cartNumber" class="cartNumber" value="1" min="1" max="10">
-									<br><br>
-									<h3>Rs.1200</h3>
-								</td>
-							</tr>
-							<tr>
-								<td style="width: 20%;"><img src="assets/images/product/img3.jpg"></td>
-								<td style="width: 60%;">
-									<h2>Product Title</h2>
-									<p >Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-									<br>
-									<h3>Price: Rs.1200</h3>
-									<br>
-									<a href="">x</a> Remove
-								</td>
-								<td class="qty" style="width: 15%;">
-									<div class="prev">-</div>
-									<div class="next">+</div>
-									<input type="number" name="cartNumber" class="cartNumber" value="1" min="1" max="10">
-									<br><br>
-									<h3>Rs.1200</h3>
-								</td>
-							</tr>						
+						<tbody id="cart-items-table">
+							<!-- Cart items will be populated by JavaScript -->
 						</tbody>	
 					</table>
 					<div class="pagination">
@@ -237,10 +181,10 @@
 					<div class="checkout-total">
 						<h3>Cart Summary</h3>
 						<ul>
-							<li>Number of Products x 15</li>
-							<li>Number of items x 20</li>
+							<li>Number of Products <span id="cart-product-count">0</span></li>
+							<li>Number of items <span id="cart-item-count">0</span></li>
 							<hr>
-							<li>Cart Total <span style="float: right;">Rs.1200</span></li>
+							<li>Cart Total <span id="cart-total" style="float: right;">Rs.0</span></li>
 							<li><a href="checkout.html">Go to Checkout</a></li>
 						</ul>
 					</div>
@@ -314,11 +258,11 @@
 					<img src="assets/images/icons/paper_money.png">
 					<img src="assets/images/icons/visa.png">
 					<img src="assets/images/icons/mastercard.png">
-				</div>
+				</div> <!-- Footer Bar -->
 			</div> <!-- Footer Bar -->
 		</div>
 	</footer> <!-- Footer Area -->
 
-</body>
+ </body>
 
-</html>
+ </html>
