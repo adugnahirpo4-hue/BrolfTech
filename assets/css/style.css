@@ -1732,6 +1732,143 @@ button:hover,
 	font-weight: 700;
 }
 
+.password-heading {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 24px;
+	margin-bottom: 18px;
+}
+
+.password-heading span {
+	color: var(--success-green);
+	font-size: 12px;
+	font-weight: 800;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.password-heading h2 {
+	margin: 4px 0 0;
+	font-size: clamp(28px, 3vw, 38px);
+}
+
+.password-heading p {
+	max-width: 290px;
+	margin: 0 0 4px;
+	color: var(--text-gray);
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+.password-panel {
+	max-width: 760px;
+}
+
+.password-panel .checkout-form {
+	display: block;
+}
+
+.password-field {
+	position: relative;
+}
+
+.password-field input {
+	padding-right: 64px;
+}
+
+.password-toggle {
+	position: absolute;
+	right: 8px;
+	bottom: 8px;
+	min-height: 28px;
+	padding: 0 7px;
+	border: 0;
+	border-radius: 6px;
+	background: #edf3e9;
+	color: var(--dark-stale-gray);
+	font-size: 11px;
+	font-weight: 800;
+}
+
+.password-toggle:hover {
+	transform: none;
+	background: #dde8d7;
+}
+
+.password-strength {
+	margin: 4px 0 18px;
+}
+
+.strength-bars {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 6px;
+}
+
+.strength-bars span {
+	height: 5px;
+	border-radius: 4px;
+	background: #e1e7df;
+}
+
+.strength-bars span.active {
+	background: #287c57;
+}
+
+.strength-bars span.warning {
+	background: #d3a84c;
+}
+
+.password-strength p {
+	margin: 8px 0 0;
+	color: var(--text-gray);
+	font-size: 12px;
+}
+
+.password-actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 12px;
+	margin-top: 8px;
+}
+
+.password-actions a {
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+	padding: 0 16px;
+	color: #526057;
+	font-size: 13px;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+@media (max-width: 600px) {
+	.password-heading {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.password-heading p {
+		max-width: none;
+	}
+
+	.password-actions {
+		align-items: stretch;
+		flex-direction: column-reverse;
+	}
+
+	.password-actions a,
+	.password-actions input {
+		width: 100%;
+		justify-content: center;
+		text-align: center;
+	}
+}
+
 .account-page .profile > ul {
 	list-style: none;
 }

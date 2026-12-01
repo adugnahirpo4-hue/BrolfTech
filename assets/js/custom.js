@@ -298,6 +298,31 @@ $(document).ready(function () {
 	});
 
 	if (window.location.pathname.toLowerCase().indexOf('change-password.html') !== -1) {
+		$(document).on('click', '.password-toggle', function () {
+			var $input = $('#' + $(this).attr('data-target'));
+			var isHidden = $input.attr('type') === 'password';
+			$input.attr('type', isHidden ? 'text' : 'password');
+			$(this).text(isHidden ? 'Hide' : 'Show');
+		});
+
+		$('#new_password').on('input', function () {
+			var password = $(this).val();
+			var score = 0;
+			if (password.length >= 8) score++;
+			if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
+			if (/[0-9]/.test(password)) score++;
+			if (/[^A-Za-z0-9]/.test(password)) score++;
+
+			var labels = ['Very weak', 'Weak', 'Fair', 'Good', 'Strong'];
+			$('.strength-bars span').removeClass('active warning');
+			$('.strength-bars span').each(function (index) {
+				if (index < score) {
+					$(this).addClass(score < 3 ? 'warning' : 'active');
+				}
+			});
+			$('.password-strength p').text(labels[score] + ' - use 8+ characters with a number and symbol.');
+		});
+
 		$('.account-detail .checkout-form').on('submit', function (e) {
 			e.preventDefault();
 			var oldPassword = $('#old_password').val();
@@ -309,8 +334,8 @@ $(document).ready(function () {
 				$('<p class="account-form-status error">Please complete all password fields.</p>').insertAfter($(this));
 				return;
 			}
-			if (newPassword.length < 6) {
-				$('<p class="account-form-status error">New password must be at least 6 characters.</p>').insertAfter($(this));
+			if (newPassword.length < 8) {
+				$('<p class="account-form-status error">New password must be at least 8 characters.</p>').insertAfter($(this));
 				return;
 			}
 			if (newPassword !== confirmPassword) {
