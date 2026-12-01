@@ -186,6 +186,161 @@ $(document).ready(function () {
 		renderCartPage();
 	}
 
+	var ACCOUNT_KEY = 'emakoAccountProfile';
+
+	function getAccountProfile() {
+		var defaults = {
+			fname: 'John',
+			lname: 'Doe',
+			email: 'john_doe@mail.com',
+			cname: '',
+			country: 'ethiopia',
+			city: 'addis-ababa',
+			address: 'Bole, Addis Ababa',
+			tel: '',
+			mobile: '',
+			image: 'assets/images/product/img5.jpg'
+		};
+		try {
+			return $.extend({}, defaults, JSON.parse(localStorage.getItem(ACCOUNT_KEY)) || {});
+		} catch (error) {
+			return defaults;
+		}
+	}
+
+	function applyAccountProfile(profile) {
+		var name = (profile.fname + ' ' + profile.lname).trim();
+		$('.profile-img h2').text(name);
+		$('.profile-img p').text(profile.email);
+		$('.profile-img img').attr('src', profile.image || 'assets/images/product/img5.jpg');
+
+		var accountForm = $('.account-detail .checkout-form');
+		if (accountForm.length) {
+			['fname', 'lname', 'email', 'cname', 'country', 'city', 'address', 'tel', 'mobile'].forEach(function (field) {
+				var $field = accountForm.find('[name="' + field + '"], #' + field);
+				if ($field.length) {
+					if ($field.is('select') || $field.is('textarea') || $field.is('input')) {
+						$field.val(profile[field] || '');
+					}
+				}
+			});
+		}
+	}
+
+	applyAccountProfile(getAccountProfile());
+
+	if (window.location.pathname.toLowerCase().indexOf('account.html') !== -1) {
+	$('.account-detail .checkout-form').on('submit', function (e) {
+		e.preventDefault();
+		var form = this;
+		if (!form.checkValidity()) {
+			form.reportValidity();
+			return;
+		}
+
+		var profile = {};
+		$(form).serializeArray().forEach(function (field) {
+			profile[field.name] = field.value.trim();
+		});
+		profile.image = getAccountProfile().image;
+		localStorage.setItem(ACCOUNT_KEY, JSON.stringify(profile));
+		applyAccountProfile(profile);
+
+		$('.account-form-status').remove();
+		$('<p class="account-form-status">Profile updated successfully.</p>').insertAfter($(form));
+		showToast('Profile updated successfully');
+	});
+
+	$('#profile-photo').on('change', function () {
+		var file = this.files && this.files[0];
+		if (!file) {
+			return;
+		}
+		if (!/^image\//.test(file.type)) {
+			showToast('Please select an image file');
+			return;
+		}
+
+		var reader = new FileReader();
+		reader.onload = function () {
+			var profile = getAccountProfile();
+			profile.image = reader.result;
+			try {
+				localStorage.setItem(ACCOUNT_KEY, JSON.stringify(profile));
+				applyAccountProfile(profile);
+				showToast('Profile photo updated');
+			} catch (error) {
+				showToast('The selected photo is too large');
+			}
+		};
+		reader.readAsDataURL(file);
+	});
+	}
+
+	$('.profile > ul a').filter(function () {
+		return $(this).text().toLowerCase().indexOf('logout') !== -1;
+	}).attr('href', '#').on('click', function (e) {
+		e.preventDefault();
+		if (window.confirm('Log out of your EMAKO account?')) {
+			localStorage.removeItem(ACCOUNT_KEY);
+			window.location.href = 'index.html';
+		}
+	});
+
+	if (window.location.pathname.toLowerCase().indexOf('change-password.html') !== -1) {
+		$('.account-detail .checkout-form').on('submit', function (e) {
+			e.preventDefault();
+			var oldPassword = $('#old_password').val();
+			var newPassword = $('#new_password').val();
+			var confirmPassword = $('#confirm_password').val();
+			$('.account-form-status').remove();
+
+			if (!oldPassword || !newPassword || !confirmPassword) {
+				$('<p class="account-form-status error">Please complete all password fields.</p>').insertAfter($(this));
+				return;
+			}
+			if (newPassword.length < 6) {
+				$('<p class="account-form-status error">New password must be at least 6 characters.</p>').insertAfter($(this));
+				return;
+			}
+			if (newPassword !== confirmPassword) {
+				$('<p class="account-form-status error">New password and confirmation do not match.</p>').insertAfter($(this));
+				return;
+			}
+
+			this.reset();
+			$('<p class="account-form-status">Password updated successfully.</p>').insertAfter($(this));
+			showToast('Password updated successfully');
+		});
+	}
+
+	if (window.location.pathname.toLowerCase().indexOf('orders.html') !== -1) {
+		$('.order-detail table tbody').on('click', 'a', function (e) {
+			e.preventDefault();
+			var $row = $(this).closest('tr');
+			var values = $row.find('td');
+			$('<div class="order-detail-modal" role="dialog" aria-modal="true">' +
+				'<div class="modal-card">' +
+					'<h3>Order Details</h3>' +
+					'<dl>' +
+						'<dt>Order date</dt><dd>' + escapeHtml($(values[0]).text()) + '</dd>' +
+						'<dt>Order reference</dt><dd>' + escapeHtml($(values[1]).text()) + '</dd>' +
+						'<dt>Amount</dt><dd>Rs.' + escapeHtml($(values[2]).text()) + '</dd>' +
+						'<dt>Payment</dt><dd>' + escapeHtml($(values[3]).text()) + '</dd>' +
+						'<dt>Status</dt><dd>' + escapeHtml($(values[4]).text()) + '</dd>' +
+					'</dl>' +
+					'<button type="button" class="close-order-modal">Close</button>' +
+				'</div>' +
+			'</div>').appendTo('body');
+		});
+
+		$(document).on('click', '.close-order-modal, .order-detail-modal', function (e) {
+			if (e.target === this || $(this).hasClass('close-order-modal')) {
+				$('.order-detail-modal').remove();
+			}
+		});
+	}
+
 	$('.mobile-menu-btn').on('click', function () {
 		$('nav ul').slideToggle();
 		$(this).find('span').toggleClass('active');

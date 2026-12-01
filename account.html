@@ -133,6 +133,8 @@
 						<img src="assets/images/product/img5.jpg">
 						<h2>John Doe</h2>
 						<p>john_doe@mail.com</p>
+						<label class="profile-photo-button" for="profile-photo">Change photo</label>
+						<input type="file" id="profile-photo" accept="image/*" hidden>
 					</div>
 					<ul>
 						<li><a href="account.html" class="active">Account <span>></span></a></li>
@@ -159,19 +161,27 @@
 								<label>Company Name (Optional)</label>
 								<input type="text" id="cname" name="cname">
 							</div>
+							<div class="form-group">
+								<label>Email Address</label>
+								<input type="email" id="email" name="email" value="john_doe@mail.com" required>
+							</div>
 							<div class="form-inline">
 								<div class="form-group">
 									<label>Country</label>
 									<select id="country" name="country">
 										<option selected>---Select a Country---</option>
-										<option value="pakistan">Pakistan</option>
+										<option value="ethiopia">Ethiopia</option>
 									</select>
 								</div>
 								<div class="form-group">
 									<label>City</label>
 									<select id="city" name="city">
 										<option selected>---Select a City---</option>
-										<option value="karachi">Karachi</option>
+										<option value="addis-ababa">Addis Ababa</option>
+										<option value="adama">Adama</option>
+										<option value="bahir-dar">Bahir Dar</option>
+										<option value="hawassa">Hawassa</option>
+										<option value="mekelle">Mekelle</option>
 									</select>
 								</div>
 							</div>
@@ -182,11 +192,11 @@
 							<div class="form-inline">					
 								<div class="form-group">
 									<label>Tel</label>
-									<input type="text" id="tel" name="tel" minlength="11" maxlength="11" value="555-XXXXXXX">
+									<input type="text" id="tel" name="tel" maxlength="15" value="">
 								</div>
 								<div class="form-group">
 									<label>Mobile</label>
-									<input type="text" id="mobile" name="mobile" minlength="11" maxlength="11" value="555-XXXXXXX">
+									<input type="text" id="mobile" name="mobile" minlength="9" maxlength="15" value="">
 								</div>
 							</div>
 							<div class="form-group">

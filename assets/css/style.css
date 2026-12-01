@@ -1667,6 +1667,71 @@ button:hover,
 	font-size: 13px;
 }
 
+.account-page .profile-photo-button {
+	display: inline-block;
+	margin-top: 12px;
+	padding: 8px 12px;
+	border: 1px solid var(--border-light);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--dark-stale-gray);
+	font-size: 12px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.account-form-status {
+	margin: 14px 0 0;
+	padding: 10px 12px;
+	border-radius: 8px;
+	background: #edf7ef;
+	color: #287c57;
+	font-size: 13px;
+}
+
+.account-form-status.error {
+	background: #fff1f1;
+	color: #a23d3d;
+}
+
+.order-detail-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 10000;
+	display: grid;
+	place-items: center;
+	padding: 20px;
+	background: rgba(24, 38, 29, 0.55);
+}
+
+.order-detail-modal .modal-card {
+	width: min(480px, 100%);
+	padding: 24px;
+	border-radius: 14px;
+	background: #fff;
+	box-shadow: 0 18px 50px rgba(24, 38, 29, 0.24);
+}
+
+.order-detail-modal h3 {
+	margin-top: 0;
+}
+
+.order-detail-modal dl {
+	display: grid;
+	grid-template-columns: 130px 1fr;
+	gap: 8px 16px;
+	margin: 18px 0;
+}
+
+.order-detail-modal dt {
+	color: var(--text-gray);
+}
+
+.order-detail-modal dd {
+	margin: 0;
+	font-weight: 700;
+}
+
 .account-page .profile > ul {
 	list-style: none;
 }
