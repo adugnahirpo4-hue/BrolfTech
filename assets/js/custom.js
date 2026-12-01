@@ -543,6 +543,109 @@ $(document).ready(function () {
 		});
 	}
 
+	if (window.location.pathname.toLowerCase().indexOf('shop.html') !== -1) {
+		var $shopGrid = $('.shop-catalog .product-content');
+		var $shopProducts = $shopGrid.find('.product');
+		var activeCategory = 'all';
+		var rangeActive = false;
+		var featuredProducts = $shopProducts.toArray();
+
+		function getProductPrice($product) {
+			return cleanPrice($product.find('.product-detail p').first().text());
+		}
+
+		function applyShopFilters() {
+			var search = ($('#shop-search').val() || '').toLowerCase().trim();
+			var $range = $('#slider-range');
+			var minPrice = 0;
+			var maxPrice = 6000;
+			if (rangeActive && $range.length && $range.hasClass('ui-slider')) {
+				var values = $range.slider('values');
+				minPrice = values[0];
+				maxPrice = values[1];
+			}
+
+			var visibleCount = 0;
+			$shopProducts.each(function () {
+				var $product = $(this);
+				var category = ($product.find('.product-detail h3').text() || '')
+					.toLowerCase()
+					.replace(/[\/]/g, ' ')
+					.replace(/\s+/g, ' ')
+					.trim();
+				var name = ($product.find('.product-detail h2').text() || '').toLowerCase();
+				var price = getProductPrice($product);
+				var categoryMatch = activeCategory === 'all' ||
+					category.indexOf(activeCategory) !== -1 ||
+					(activeCategory === 'glasses' && category.indexOf('glasses') !== -1);
+				var searchMatch = !search || (name + ' ' + category).indexOf(search) !== -1;
+				var priceMatch = price >= minPrice && price <= maxPrice;
+				var visible = categoryMatch && searchMatch && priceMatch;
+				$product.toggle(visible);
+				if (visible) visibleCount++;
+			});
+
+			var sort = $('#shop-sort').val();
+			var sorted = $shopProducts.toArray();
+			if (sort === 'featured') {
+				sorted = featuredProducts;
+			} else if (sort === 'price-low') {
+				sorted.sort(function (a, b) {
+					return getProductPrice($(a)) - getProductPrice($(b));
+				});
+			} else if (sort === 'price-high') {
+				sorted.sort(function (a, b) {
+					return getProductPrice($(b)) - getProductPrice($(a));
+				});
+			} else if (sort === 'name') {
+				sorted.sort(function (a, b) {
+					var aName = $(a).find('h2').text();
+					var bName = $(b).find('h2').text();
+					return aName.localeCompare(bName);
+				});
+			}
+			$shopGrid.append(sorted);
+
+			$('#shop-result-count').text(visibleCount + (visibleCount === 1 ? ' product' : ' products'));
+			$('.shop-empty').toggle(visibleCount === 0);
+			$('.load-more').toggle(visibleCount > 0);
+		}
+
+		$('.shop-category').on('click', function (e) {
+			e.preventDefault();
+			activeCategory = $(this).attr('data-category');
+			$('.shop-category').removeClass('active');
+			$(this).addClass('active');
+			applyShopFilters();
+		});
+
+		$('#shop-search').on('input', applyShopFilters);
+		$('#shop-sort').on('change', applyShopFilters);
+		$('#slider-range').on('slide slidechange', function () {
+			rangeActive = true;
+			applyShopFilters();
+		});
+		$('.shop-reset').on('click', function () {
+			activeCategory = 'all';
+			$('.shop-category').removeClass('active');
+			$('.shop-category[data-category="all"]').addClass('active');
+			$('#shop-search').val('');
+			$('#shop-sort').val('featured');
+			if ($('#slider-range').hasClass('ui-slider')) {
+				$('#slider-range').slider('values', [1000, 6000]);
+			}
+			rangeActive = false;
+			applyShopFilters();
+		});
+
+		$('.load-more a').on('click', function (e) {
+			e.preventDefault();
+			showToast('You have seen all available products');
+		});
+
+		applyShopFilters();
+	}
+
 	if (window.location.pathname.toLowerCase().indexOf('product.html') !== -1) {
 		$('.small-img a').on('click', function (e) {
 			e.preventDefault();

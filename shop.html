@@ -21,7 +21,7 @@
 			      range: true,
 			      min: 0,
 			      max: 10000,
-			      values: [ 1000, 3000 ],
+			      values: [ 1000, 6000 ],
 			      slide: function( event, ui ) {
 			        $( "#amount" ).val( "Rs." + ui.values[ 0 ] + " - Rs." + ui.values[ 1 ] );
 			      }
@@ -153,11 +153,12 @@
 					<div class="sidebar-widget">
 						<h3>Category</h3>
 						<ul>
-							<li><a href="">Men's Clothes</a></li>
-							<li><a href="">Men's Shoes</a></li>
-							<li><a href="">Men's Watches</a></li>
-							<li><a href="">Women's Handbags</a></li>
-							<li><a href="">Women's Glasses</a></li>
+							<li><a href="#" class="shop-category active" data-category="all">All Products</a></li>
+							<li><a href="#" class="shop-category" data-category="men's clothes">Men's Clothes</a></li>
+							<li><a href="#" class="shop-category" data-category="men's shoes">Men's Shoes</a></li>
+							<li><a href="#" class="shop-category" data-category="men's watches">Men's Watches</a></li>
+							<li><a href="#" class="shop-category" data-category="women's handbags">Women's Handbags</a></li>
+							<li><a href="#" class="shop-category" data-category="glasses">Women's Glasses</a></li>
 
 						</ul>
 					</div>
@@ -170,7 +171,30 @@
 						<div id="slider-range"></div>
 					</div>
 				</div>
-				<div class="product-content">
+				<div class="shop-catalog">
+					<div class="shop-toolbar">
+						<div>
+							<span id="shop-result-count">8 products</span>
+							<h2>Browse Products</h2>
+						</div>
+						<div class="shop-controls">
+							<label for="shop-search">Search</label>
+							<input type="search" id="shop-search" placeholder="Search products">
+							<label for="shop-sort">Sort</label>
+							<select id="shop-sort">
+								<option value="featured">Featured</option>
+								<option value="price-low">Price: Low to High</option>
+								<option value="price-high">Price: High to Low</option>
+								<option value="name">Name: A-Z</option>
+							</select>
+						</div>
+					</div>
+					<div class="shop-empty" hidden>
+						<h3>No products found</h3>
+						<p>Try another category, search term, or price range.</p>
+						<button type="button" class="shop-reset">Reset filters</button>
+					</div>
+					<div class="product-content">
 					<div class="product">
 						<a href="product.html">
 							<img src="assets/images/product/img1.jpg">
@@ -259,7 +283,8 @@
 							<p>Rs.5200/-</p>
 						</div>
 					</div>
-				</div>				
+					</div>
+				</div>
 			</div> <!-- New Product Section -->	
 			<div class="load-more">
 				<a href="#">Load More</a>
