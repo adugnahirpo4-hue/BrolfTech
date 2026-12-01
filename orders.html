@@ -149,7 +149,35 @@
 					</ul>
 				</div>
 				<div class="account-detail">					
-					<h2>My Orders</h2>
+					<div class="orders-heading">
+						<div>
+							<span>Purchase history</span>
+							<h2>My Orders</h2>
+						</div>
+						<a href="shop.html">Continue shopping</a>
+					</div>
+					<div class="order-summary-cards" aria-label="Order summary">
+						<article>
+							<span>All orders</span>
+							<strong id="all-orders-count">0</strong>
+						</article>
+						<article>
+							<span>Pending</span>
+							<strong id="pending-orders-count">0</strong>
+						</article>
+						<article>
+							<span>Confirmed</span>
+							<strong id="confirmed-orders-count">0</strong>
+						</article>
+					</div>
+					<div class="orders-toolbar">
+						<label for="order-status-filter">Status</label>
+						<select id="order-status-filter">
+							<option value="all">All statuses</option>
+							<option value="pending">Pending</option>
+							<option value="confirmed">Confirmed</option>
+						</select>
+					</div>
 					<div class="order-detail">
 						<table>
 							<thead>
@@ -168,24 +196,24 @@
 									<td>61245231241</td>
 									<td>2,150</td>
 									<td>Cash</td>
-									<td>Pending</td>
-									<td><a href="#">View</a></td>
+									<td><span class="order-status pending">Pending</span></td>
+									<td><a href="#" class="view-order">View</a></td>
 								</tr>
 								<tr>
 									<td>08-02-2020</td>
 									<td>612467771245</td>
 									<td>5,000</td>
 									<td>Cash</td>
-									<td>Pending</td>
-									<td><a href="#">View</a></td>
+									<td><span class="order-status pending">Pending</span></td>
+									<td><a href="#" class="view-order">View</a></td>
 								</tr>
 								<tr>
 									<td>15-08-2020</td>
 									<td>612874511233</td>
 									<td>3000</td>
 									<td>Cash</td>
-									<td>Pending</td>
-									<td><a href="#">View</a></td>
+									<td><span class="order-status pending">Pending</span></td>
+									<td><a href="#" class="view-order">View</a></td>
 								</tr>	
 							</tbody>
 						</table>

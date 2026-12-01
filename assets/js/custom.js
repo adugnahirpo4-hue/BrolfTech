@@ -362,12 +362,38 @@ $(document).ready(function () {
 						'<td>' + escapeHtml(order.ref) + '</td>' +
 						'<td>' + escapeHtml(amount) + '</td>' +
 						'<td>' + escapeHtml(order.payment) + '</td>' +
-						'<td>Confirmed</td>' +
-						'<td><a href="#">View</a></td>' +
+						'<td><span class="order-status confirmed">Confirmed</span></td>' +
+						'<td><a href="#" class="view-order">View</a></td>' +
 					'</tr>'
 				);
 			});
 		} catch (error) {}
+
+		function updateOrderSummary() {
+			var $rows = $('.order-detail table tbody tr');
+			var confirmed = $rows.filter(function () {
+				return $(this).find('.order-status.confirmed').length > 0;
+			}).length;
+			var pending = $rows.filter(function () {
+				return $(this).find('.order-status.pending').length > 0;
+			}).length;
+			$('#all-orders-count').text($rows.length);
+			$('#pending-orders-count').text(pending);
+			$('#confirmed-orders-count').text(confirmed);
+		}
+
+		updateOrderSummary();
+
+		$('#order-status-filter').on('change', function () {
+			var status = $(this).val();
+			$('.order-detail table tbody tr').each(function () {
+				var rowStatus = $(this).find('.order-status');
+				var matches = status === 'all' ||
+					(status === 'pending' && rowStatus.hasClass('pending')) ||
+					(status === 'confirmed' && rowStatus.hasClass('confirmed'));
+				$(this).toggle(matches);
+			});
+		});
 
 		$('.order-detail table tbody').on('click', 'a', function (e) {
 			e.preventDefault();
