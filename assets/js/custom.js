@@ -473,6 +473,50 @@ $(document).ready(function () {
 		});
 	}
 
+	if (window.location.pathname.toLowerCase().indexOf('contact.html') !== -1) {
+		var profile = getAccountProfile();
+		$('#fname').val(profile.fname || '');
+		$('#lname').val(profile.lname || '');
+		$('#email').val(profile.email || '');
+
+		$('#contact-form').on('submit', function (e) {
+			e.preventDefault();
+			var form = this;
+			var $status = $('#contact-status');
+			$status.removeClass('error');
+
+			if (!form.checkValidity()) {
+				form.reportValidity();
+				$status.addClass('error').text('Please complete the required fields.');
+				return;
+			}
+
+			var message = {
+				name: $('#fname').val().trim() + ' ' + $('#lname').val().trim(),
+				email: $('#email').val().trim(),
+				topic: $('#topic').val(),
+				message: $('#message').val().trim(),
+				date: new Date().toISOString()
+			};
+
+			var messages = [];
+			try {
+				messages = JSON.parse(localStorage.getItem('emakoMessages')) || [];
+			} catch (error) {
+				messages = [];
+			}
+			messages.unshift(message);
+			localStorage.setItem('emakoMessages', JSON.stringify(messages));
+
+			$status.text('Message sent successfully. We will reply soon.');
+			showToast('Message sent successfully');
+			form.reset();
+			$('#fname').val(profile.fname || '');
+			$('#lname').val(profile.lname || '');
+			$('#email').val(profile.email || '');
+		});
+	}
+
 	$('.mobile-menu-btn').on('click', function () {
 		$('nav ul').slideToggle();
 		$(this).find('span').toggleClass('active');

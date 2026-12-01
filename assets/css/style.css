@@ -2621,6 +2621,115 @@ button:hover,
 	grid-column: 1 / -1;
 }
 
+.contact {
+	max-width: 1160px;
+}
+
+.contact-heading {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 30px;
+	margin: 18px 0 28px;
+}
+
+.contact-heading span {
+	color: var(--success-green);
+	font-size: 12px;
+	font-weight: 800;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.contact-heading .heading {
+	margin: 4px 0 0;
+}
+
+.contact-heading > p {
+	max-width: 380px;
+	margin: 0 0 5px;
+}
+
+.contact-layout {
+	display: grid;
+	grid-template-columns: 280px minmax(0, 1fr);
+	align-items: stretch;
+	gap: 22px;
+}
+
+.contact-details,
+.contact-form-panel {
+	border: 1px solid var(--border-light);
+	border-radius: 16px;
+}
+
+.contact-details {
+	display: grid;
+	align-content: start;
+	padding: 8px 20px;
+	background: #f8faf7;
+}
+
+.contact-detail-card {
+	padding: 17px 0;
+	border-bottom: 1px solid var(--border-light);
+}
+
+.contact-detail-card:last-child {
+	border-bottom: 0;
+}
+
+.contact-detail-card > span {
+	display: block;
+	margin-bottom: 5px;
+	color: var(--success-green);
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.contact-detail-card a,
+.contact-detail-card p {
+	margin: 0;
+	color: var(--dark-gray);
+	font-size: 14px;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.contact-form-panel {
+	padding: 24px;
+	background: #fff;
+}
+
+.contact-form-panel .checkout-form {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.contact-form-panel .checkout-form .form-group:nth-child(n+5) {
+	grid-column: 1 / -1;
+}
+
+.contact-form-actions {
+	display: flex;
+	grid-column: 1 / -1;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 4px;
+}
+
+#contact-status {
+	color: #287c57;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+#contact-status.error {
+	color: #a23d3d;
+}
+
 .checkout-heading {
 	display: flex;
 	align-items: flex-end;
@@ -3247,6 +3356,47 @@ footer {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 10px;
+	}
+
+	.contact-heading {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.contact-layout,
+	.contact-form-panel .checkout-form {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.contact-layout {
+		gap: 12px;
+	}
+
+	.contact-details {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0 14px;
+	}
+
+	.contact-detail-card {
+		min-width: 0;
+	}
+
+	.contact-form-panel {
+		padding: 16px;
+	}
+
+	.contact-form-panel .checkout-form .form-group {
+		grid-column: 1 / -1;
+	}
+
+	.contact-form-actions {
+		align-items: stretch;
+		flex-direction: column-reverse;
+	}
+
+	.contact-form-actions input {
+		width: 100%;
 	}
 
 	.shop .sidebar-widget {
