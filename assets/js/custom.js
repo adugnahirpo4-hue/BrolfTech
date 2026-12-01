@@ -543,6 +543,66 @@ $(document).ready(function () {
 		});
 	}
 
+	if (window.location.pathname.toLowerCase().indexOf('product.html') !== -1) {
+		$('.small-img a').on('click', function (e) {
+			e.preventDefault();
+			e.stopImmediatePropagation();
+			var image = $(this).attr('href');
+			$('.larg-img img').fadeOut(100, function () {
+				$(this).attr('src', image).fadeIn(100);
+			});
+			$('.small-img a').removeClass('active');
+			$(this).addClass('active');
+		});
+
+		$('.product-qty-minus').on('click', function () {
+			var $input = $('.cart-number');
+			$input.val(clampQty(parseInt($input.val(), 10) - 1));
+		});
+
+		$('.product-qty-plus').on('click', function () {
+			var $input = $('.cart-number');
+			$input.val(clampQty(parseInt($input.val(), 10) + 1));
+		});
+
+		var wishlistKey = 'emakoWishlist';
+		function getWishlist() {
+			try {
+				var items = JSON.parse(localStorage.getItem(wishlistKey));
+				return Array.isArray(items) ? items : [];
+			} catch (error) {
+				return [];
+			}
+		}
+
+		var productName = $('.product-name h2').text().trim();
+		var wishlist = getWishlist();
+		if (wishlist.indexOf(productName) !== -1) {
+			$('.wishlist').prop('checked', true);
+		}
+
+		$('.wishlist').on('change', function () {
+			var items = getWishlist();
+			if (this.checked) {
+				if (items.indexOf(productName) === -1) {
+					items.push(productName);
+				}
+				showToast(productName + ' added to wishlist');
+			} else {
+				items = items.filter(function (name) {
+					return name !== productName;
+				});
+				showToast(productName + ' removed from wishlist');
+			}
+			localStorage.setItem(wishlistKey, JSON.stringify(items));
+		});
+
+		$('.product-share').on('click', function (e) {
+			e.preventDefault();
+			showToast('Share this product on ' + $(this).attr('data-network'));
+		});
+	}
+
 	$('.mobile-menu-btn').on('click', function () {
 		$('nav ul').slideToggle();
 		$(this).find('span').toggleClass('active');
