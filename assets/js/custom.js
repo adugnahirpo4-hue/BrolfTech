@@ -350,6 +350,25 @@ $(document).ready(function () {
 	}
 
 	if (window.location.pathname.toLowerCase().indexOf('orders.html') !== -1) {
+		try {
+			var savedOrders = JSON.parse(localStorage.getItem('emakoOrders')) || [];
+			savedOrders.forEach(function (order) {
+				var date = new Date(order.date);
+				var dateText = isNaN(date.getTime()) ? 'Recent order' : date.toLocaleDateString();
+				var amount = Number(order.total || 0).toLocaleString('en-US');
+				$('.order-detail table tbody').prepend(
+					'<tr>' +
+						'<td>' + escapeHtml(dateText) + '</td>' +
+						'<td>' + escapeHtml(order.ref) + '</td>' +
+						'<td>' + escapeHtml(amount) + '</td>' +
+						'<td>' + escapeHtml(order.payment) + '</td>' +
+						'<td>Confirmed</td>' +
+						'<td><a href="#">View</a></td>' +
+					'</tr>'
+				);
+			});
+		} catch (error) {}
+
 		$('.order-detail table tbody').on('click', 'a', function (e) {
 			e.preventDefault();
 			var $row = $(this).closest('tr');
@@ -373,6 +392,84 @@ $(document).ready(function () {
 			if (e.target === this || $(this).hasClass('close-order-modal')) {
 				$('.order-detail-modal').remove();
 			}
+		});
+	}
+
+	if (window.location.pathname.toLowerCase().indexOf('checkout.html') !== -1) {
+		var checkoutCart = getCart();
+		var checkoutSubtotal = checkoutCart.reduce(function (sum, item) {
+			return sum + item.price * item.qty;
+		}, 0);
+		var checkoutItemCount = checkoutCart.reduce(function (sum, item) {
+			return sum + item.qty;
+		}, 0);
+		var delivery = checkoutSubtotal > 0 ? 200 : 0;
+
+		$('#checkout-item-count').text(checkoutItemCount + (checkoutItemCount === 1 ? ' item' : ' items'));
+		$('#checkout-cart-amount').text(formatPrice(checkoutSubtotal));
+		$('#checkout-delivery').text(formatPrice(delivery));
+		$('#checkout-total').text(formatPrice(checkoutSubtotal + delivery));
+
+		var profile = getAccountProfile();
+		$('#fname').val(profile.fname || '');
+		$('#lname').val(profile.lname || '');
+		$('#email').val(profile.email || '');
+		$('#address').val(profile.address || '');
+		$('#mobile').val(profile.mobile || '');
+
+		$('input[name="payment"]').on('change', function () {
+			var method = $(this).val();
+			var $details = $('.payment-details');
+			if (method === 'Telebirr') {
+				$details.text('Use your registered Telebirr account and confirm the payment reference with EMAKO support.').removeAttr('hidden');
+			} else if (method === 'Bank Transfer') {
+				$details.text('Bank transfer instructions will be provided after order confirmation.').removeAttr('hidden');
+			} else {
+				$details.attr('hidden', true).text('');
+			}
+		});
+
+		$('.checkout-page .checkout-form').on('submit', function (e) {
+			e.preventDefault();
+			if (getCart().length === 0) {
+				showToast('Your cart is empty');
+				window.location.href = 'cart.html';
+				return;
+			}
+
+			if (!this.checkValidity()) {
+				this.reportValidity();
+				return;
+			}
+
+			var payment = $('input[name="payment"]:checked').val();
+			var orderRef = 'EMK-' + Date.now().toString().slice(-8);
+			var order = {
+				ref: orderRef,
+				date: new Date().toISOString(),
+				payment: payment,
+				total: checkoutSubtotal + delivery,
+				items: getCart()
+			};
+			var orders = [];
+			try {
+				orders = JSON.parse(localStorage.getItem('emakoOrders')) || [];
+			} catch (error) {
+				orders = [];
+			}
+			orders.unshift(order);
+			localStorage.setItem('emakoOrders', JSON.stringify(orders));
+			localStorage.setItem(CART_KEY, JSON.stringify([]));
+
+			$('<div class="order-confirmation-modal" role="dialog" aria-modal="true">' +
+				'<div class="modal-card">' +
+					'<div class="confirmation-mark">✓</div>' +
+					'<h3>Order confirmed</h3>' +
+					'<p>Your reference is <strong>' + orderRef + '</strong>. Payment: ' + escapeHtml(payment) + '.</p>' +
+					'<a href="orders.html">View my orders</a>' +
+				'</div>' +
+			'</div>').appendTo('body');
+			renderAll();
 		});
 	}
 

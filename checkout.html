@@ -151,7 +151,13 @@
 				</ul>
 			</div> <!-- End of Breadcrumb-->
 
-			<h2>Billing Detail</h2>
+			<div class="checkout-heading">
+				<div>
+					<span>Secure checkout</span>
+					<h2>Complete your order</h2>
+				</div>
+				<a href="cart.html">Back to cart</a>
+			</div>
 			<div class="checkout-page">
 				<div class="billing-detail">					
 					<form class="checkout-form">
@@ -159,11 +165,11 @@
 						<div class="form-inline">
 							<div class="form-group">
 								<label>First Name</label>
-								<input type="text" id="fname" name="fname">
+								<input type="text" id="fname" name="fname" required>
 							</div>
 							<div class="form-group">
 								<label>Last Name</label>
-								<input type="text" id="lname" name="lname">
+								<input type="text" id="lname" name="lname" required>
 							</div>
 						</div>
 						<div class="form-group">
@@ -173,70 +179,81 @@
 						<div class="form-inline">
 							<div class="form-group">
 								<label>Country</label>
-								<select id="country" name="country">
-									<option>---Select a Country---</option>
-									<option>Pakistan</option>
+								<select id="country" name="country" required>
+									<option value="">---Select a Country---</option>
+									<option value="ethiopia" selected>Ethiopia</option>
 								</select>
 							</div>
 							<div class="form-group">
 								<label>City</label>
-								<select id="cityy" name="cityy">
-									<option>---Select a City---</option>
-									<option>Karachi</option>
+								<select id="cityy" name="cityy" required>
+									<option value="">---Select a City---</option>
+									<option value="addis-ababa">Addis Ababa</option>
+									<option value="adama">Adama</option>
+									<option value="bahir-dar">Bahir Dar</option>
+									<option value="hawassa">Hawassa</option>
+									<option value="mekelle">Mekelle</option>
 								</select>
 							</div>
 						</div>
 						<div class="form-group">
 							<label>Address</label>
-							<textarea style="resize:none" id="address" name="address" rows="3"></textarea>
+							<textarea style="resize:none" id="address" name="address" rows="3" required></textarea>
 						</div>
 						<h4>Login Detail</h4>
 						<div class="form-inline">					
 							<div class="form-group">
 								<label>Email</label>
-								<input type="email" id="email" name="email" autocomplete="off">
+								<input type="email" id="email" name="email" autocomplete="email" required>
 							</div>
 							<div class="form-group">
 								<label>Password</label>
-								<input type="password" id="password" name="password" autocomplete="off">
+								<input type="password" id="password" name="password" autocomplete="current-password" minlength="6" required>
 							</div>
 						</div>
 						<h4>Contact Detail</h4>
 						<div class="form-inline">					
 							<div class="form-group">
 								<label>Tel</label>
-								<input type="text" id="tel" name="tel" minlength="11" maxlength="11">
+								<input type="text" id="tel" name="tel" maxlength="15">
 							</div>
 							<div class="form-group">
 								<label>Mobile</label>
-								<input type="text" id="mobile" name="mobile" minlength="11" maxlength="11">
+								<input type="tel" id="mobile" name="mobile" minlength="9" maxlength="15" required>
 							</div>
 						</div>
 						<h4>Additional Information (Optional)</h4>
 						<div class="form-group">
 							<label>Order Note</label>
-							<textarea style="resize:none" id="address" name="address" rows="3"></textarea>
+							<textarea style="resize:none" id="order_note" name="order_note" rows="3"></textarea>
 						</div>					
 				</div>
 				<div class="order-summary">
 					<div class="checkout-total">
 						<h3>Order Summary</h3>
 						<ul>
-							<li>Cart Amount: <span>1200</span></li>
-							<li>Delivery Charges: <span>100</span></li>
-							<li>Less: Discount @ 10%: <span>-13</span></li>
-							<hr>
-							<li>Total Amount: <span>1287</span></li>
-							<hr>
-							<li><input type="radio" name="payment"> Cash on Delivery</li>
-							<li><input type="radio" id="easypaisa" name="payment" value="easypaisa"> Easypaisa Account</li>
-							<li>
-								<textarea id="easypaisaText" rows="5" disabled="disable">Please deposit the payment in our easypaisa account# 030X-XXXXXXX after confirm payment kindly send us payment slip and order transaction id on above number.</textarea>
-							</li>
-							<li><input type="radio" name="payment"> Bank Transferred</li>
-							<hr>
-							<li><input type="submit" name="order" value="Place Order"></li>
+							<li><span id="checkout-item-count">0 items</span>Cart items</li>
+							<li><span id="checkout-cart-amount">Rs.0</span>Cart amount</li>
+							<li><span id="checkout-delivery">Rs.200</span>Delivery</li>
+							<li class="checkout-total-row"><span id="checkout-total">Rs.0</span>Total amount</li>
 						</ul>
+						<fieldset class="payment-options">
+							<legend>Payment method</legend>
+							<label>
+								<input type="radio" name="payment" value="Cash on Delivery" checked>
+								<span><strong>Cash on Delivery</strong><small>Pay when your order arrives</small></span>
+							</label>
+							<label>
+								<input type="radio" name="payment" value="Telebirr">
+								<span><strong>Telebirr</strong><small>Pay from your mobile wallet</small></span>
+							</label>
+							<label>
+								<input type="radio" name="payment" value="Bank Transfer">
+								<span><strong>Bank Transfer</strong><small>Transfer before delivery</small></span>
+							</label>
+						</fieldset>
+						<div class="payment-details" hidden></div>
+						<button type="submit" class="place-order-button" name="order">Place Order</button>
 					</div>
 					</form> <!-- End of Checkout Form -->
 				</div>
