@@ -141,7 +141,16 @@ $(document).ready(function () {
 
 		var cart = getCart();
 		if (cart.length === 0) {
-			$tableBody.html('<tr><td colspan="6" class="center">Your cart is empty</td></tr>');
+			$tableBody.html(
+				'<tr><td colspan="6" class="cart-empty-cell">' +
+					'<div class="cart-empty-state">' +
+						'<span>0</span>' +
+						'<h3>Your cart is empty</h3>' +
+						'<p>Explore EMAKO collections and add an item you love.</p>' +
+						'<a href="shop.html">Start shopping</a>' +
+					'</div>' +
+				'</td></tr>'
+			);
 			updateCartSummary(cart);
 			return;
 		}
@@ -177,6 +186,7 @@ $(document).ready(function () {
 
 		$('#cart-product-count').text(cart.length);
 		$('#cart-item-count').text(itemCount);
+		$('#cart-subtotal').text(formatPrice(total));
 		$('#cart-total').text(formatPrice(total));
 	}
 
