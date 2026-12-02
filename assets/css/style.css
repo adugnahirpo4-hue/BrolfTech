@@ -521,9 +521,8 @@ footer {
 	margin-top: 10px;
 }
 
-.follow ul li a img {
-	width: 30px;
-	height: 30px;
+.follow ul li a i {
+	margin-right: 5px;
 }
 
 /* Newsletter Form */
@@ -682,9 +681,8 @@ footer {
 		font-size: 12px;
 	}
 	
-	.footer-widget .follow ul li a img {
-		width: 25px;
-		height: 25px;
+	.footer-widget .follow ul li a i {
+		font-size: 15px;
 	}
 }
 
@@ -3457,12 +3455,14 @@ footer {
 	align-items: flex-start;
 }
 
-.follow ul li a img {
+.follow ul li a i {
+	display: inline-block;
 	width: 28px;
-	height: 28px;
+	font-size: 20px;
 	padding: 4px;
 	border-radius: 50%;
 	background: rgba(255, 255, 255, 0.12);
+	text-align: center;
 }
 
 .subscribe form {
