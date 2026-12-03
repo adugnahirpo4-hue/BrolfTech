@@ -1311,6 +1311,19 @@ main > h2 {
 	object-fit: cover;
 }
 
+.slider .slide-4 {
+	background: #07111f;
+}
+
+.slider .slide-4 > img {
+	object-position: center 58%;
+}
+
+.slider .slide-4 .slider-text {
+	background: linear-gradient(135deg, rgba(7, 17, 31, 0.96), rgba(25, 49, 75, 0.82));
+	border-color: rgba(190, 210, 255, 0.24);
+}
+
 .slider .slider-text {
 	position: absolute;
 	top: auto;
@@ -1549,6 +1562,54 @@ main > h2 {
 	margin: 0;
 	color: var(--white);
 	font-size: clamp(22px, 3vw, 32px);
+}
+
+.collection .pc-collection {
+	position: relative;
+	display: flex;
+	flex: 1;
+	min-height: 270px;
+	align-items: flex-end;
+	padding: 28px;
+	border-radius: 18px;
+	overflow: hidden;
+	background:
+		linear-gradient(145deg, rgba(5, 14, 27, 0.18), rgba(5, 14, 27, 0.82)),
+		url("../images/LenovoPC.jpg") center / cover no-repeat;
+	box-shadow: 0 18px 42px rgba(23, 35, 29, 0.16);
+	color: var(--white);
+	text-decoration: none;
+	transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.collection .pc-collection:hover {
+	transform: translateY(-4px);
+	box-shadow: 0 22px 48px rgba(23, 35, 29, 0.24);
+}
+
+.collection .pc-collection span {
+	display: inline-block;
+	margin-bottom: 8px;
+	color: var(--khaki);
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: 0.16em;
+}
+
+.collection .pc-collection h2,
+.collection .pc-collection p {
+	position: relative;
+	margin: 0;
+	color: var(--white);
+}
+
+.collection .pc-collection h2 {
+	font-size: clamp(22px, 3vw, 32px);
+}
+
+.collection .pc-collection p {
+	margin-top: 6px;
+	font-size: 13px;
 }
 
 .breadcrumb {
