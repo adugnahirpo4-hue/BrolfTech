@@ -57,4 +57,4 @@ The storefront pages stay at the repository root so their relative links and Git
 
 ## Scope
 
-This repository contains the front-end interface only. Forms and admin screens are visual template pages; no backend, database, authentication, order processing, or payment integration is included.
+This repository contains the complete front-end interface and client-side interactions. Customer cart, wishlist, profile, order history, filtering, search, contact, subscription, and admin demonstration flows use browser storage and in-page UI. No production backend, database, authentication, order processing, or payment integration is included.

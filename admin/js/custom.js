@@ -28,6 +28,22 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	}
 
+	document.querySelectorAll('.dropdown-menu a').forEach(function (link) {
+		var label = link.textContent.trim();
+		if (label === 'My Account') {
+			link.href = '../account.html';
+		} else if (label === 'Settings') {
+			link.href = 'users.html';
+		} else if (label === 'Logout') {
+			link.href = '../index.html';
+			link.addEventListener('click', function (event) {
+				if (!window.confirm('Log out of the EMAKO admin panel?')) {
+					event.preventDefault();
+				}
+			});
+		}
+	});
+
 	document.querySelectorAll('footer #copyright-year').forEach(function (element) {
 		element.textContent = 'Copyright ' + new Date().getFullYear() + ' - All Rights Reserved';
 	});

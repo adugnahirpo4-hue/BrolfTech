@@ -574,11 +574,11 @@ footer {
 	.container {
 		padding: 0 15px;
 	}
-	
+
 	.product-content {
 		grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 	}
-	
+
 	.breadcrumb ul {
 		font-size: 12px;
 	}
@@ -590,7 +590,7 @@ footer {
 		gap: 20px;
 		align-items: flex-start;
 	}
-	
+
 	nav ul {
 		display: none;
 		width: 100%;
@@ -600,55 +600,55 @@ footer {
 		border-radius: 4px;
 		position: relative;
 	}
-	
+
 	nav ul.active {
 		display: block;
 	}
-	
+
 	nav ul li {
 		width: 100%;
 		padding: 10px 0;
 		border-bottom: 1px solid var(--border-light);
 	}
-	
+
 	.search-bar input {
 		width: 100%;
 		margin-top: 10px;
 	}
-	
+
 	.mobile-menu-btn {
 		display: block;
 	}
-	
+
 	.slider {
 		margin: 40px 0 20px;
 	}
-	
+
 	.slide-text h2 {
 		font-size: 24px;
 	}
-	
+
 	.product-section-heading h2 {
 		font-size: 20px;
 	}
-	
+
 	.collection {
 		flex-direction: column;
 		gap: 20px;
 	}
-	
+
 	.footer-widget {
 		text-align: center;
 	}
-	
+
 	.footer-widget .follow ul {
 		justify-content: center;
 	}
-	
+
 	.subscribe form {
 		max-width: 100%;
 	}
-	
+
 	.subscribe input {
 		width: 65%;
 	}
@@ -658,29 +658,29 @@ footer {
 	.container {
 		padding: 0 10px;
 	}
-	
+
 	.breadcrumb ul {
 		font-size: 11px;
 		gap: 5px;
 	}
-	
+
 	.product-content {
 		grid-template-columns: 100%;
 	}
-	
+
 	.prev, .next {
 		display: none;
 	}
-	
+
 	.payment-mode img {
 		width: 20px;
 		margin: 0 3px;
 	}
-	
+
 	.footer-widget ul li a {
 		font-size: 12px;
 	}
-	
+
 	.footer-widget .follow ul li a i {
 		font-size: 15px;
 	}
@@ -3641,6 +3641,19 @@ footer {
 @media (max-width: 600px) {
 	.container {
 		width: min(100% - 24px, 1320px);
+	}
+
+	header .mobile-menu-btn {
+		display: grid;
+	}
+
+	header nav {
+		display: none;
+		width: 100%;
+	}
+
+	header nav.open {
+		display: block;
 	}
 
 	header .container {

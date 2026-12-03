@@ -549,6 +549,10 @@ $(document).ready(function () {
 		var activeCategory = 'all';
 		var rangeActive = false;
 		var featuredProducts = $shopProducts.toArray();
+		var querySearch = new URLSearchParams(window.location.search).get('search');
+		if (querySearch) {
+			$('#shop-search').val(querySearch);
+		}
 
 		function getProductPrice($product) {
 			return cleanPrice($product.find('.product-detail p').first().text());
@@ -702,19 +706,76 @@ $(document).ready(function () {
 
 		$('.product-share').on('click', function (e) {
 			e.preventDefault();
-			showToast('Share this product on ' + $(this).attr('data-network'));
+			var network = $(this).attr('data-network');
+			var url = window.location.href;
+			var title = $('.product-name h2').text().trim() || 'EMAKO product';
+			if (network === 'Telegram') {
+				window.open('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(title), '_blank', 'noopener,noreferrer');
+			} else if (network === 'Facebook') {
+				window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url), '_blank', 'noopener,noreferrer');
+			} else if (network === 'Github') {
+				window.open('https://github.com/adugnahirpo4-hue', '_blank', 'noopener,noreferrer');
+			} else if (navigator.share) {
+				navigator.share({ title: title, url: url }).catch(function () {});
+			} else {
+				if (navigator.clipboard) {
+					navigator.clipboard.writeText(url).then(function () {
+						showToast('Product link copied');
+					});
+				} else {
+					showToast('Sharing is available from your browser menu');
+				}
+			}
 		});
 	}
 
 	$('.mobile-menu-btn').on('click', function () {
-		$('nav ul').slideToggle();
+		$('header nav').toggleClass('open');
 		$(this).find('span').toggleClass('active');
 	});
 
 	$(window).on('resize', function () {
 		if ($(window).width() > 768) {
 			$('nav ul').show();
+			$('header nav').removeClass('open');
 		}
+	});
+
+	$('.search-bar form').on('submit', function (e) {
+		e.preventDefault();
+		var term = $.trim($(this).find('[name="search"]').val());
+		if (term) {
+			window.location.href = 'shop.html?search=' + encodeURIComponent(term);
+		} else {
+			window.location.href = 'shop.html';
+		}
+	});
+
+	$('.subscribe form').on('submit', function (e) {
+		e.preventDefault();
+		var $input = $(this).find('input[name="subscribe"]');
+		var email = $.trim($input.val());
+		if (!email) {
+			showToast('Enter your email address');
+			$input.trigger('focus');
+			return;
+		}
+		if ($input[0].checkValidity && !$input[0].checkValidity()) {
+			showToast('Enter a valid email address');
+			$input.trigger('focus');
+			return;
+		}
+		var subscriptions = [];
+		try {
+			subscriptions = JSON.parse(localStorage.getItem('emakoSubscriptions')) || [];
+		} catch (error) {}
+		subscriptions = subscriptions.filter(function (item) {
+			return item !== email;
+		});
+		subscriptions.push(email);
+		localStorage.setItem('emakoSubscriptions', JSON.stringify(subscriptions));
+		showToast('Subscription confirmed');
+		$input.val('');
 	});
 
 	/* Product cards */
