@@ -562,7 +562,7 @@ $(document).ready(function () {
 			var search = ($('#shop-search').val() || '').toLowerCase().trim();
 			var $range = $('#slider-range');
 			var minPrice = 0;
-			var maxPrice = 6000;
+			var maxPrice = 150000;
 			if (rangeActive && $range.length && $range.hasClass('ui-slider')) {
 				var values = $range.slider('values');
 				minPrice = values[0];
@@ -636,7 +636,7 @@ $(document).ready(function () {
 			$('#shop-search').val('');
 			$('#shop-sort').val('featured');
 			if ($('#slider-range').hasClass('ui-slider')) {
-				$('#slider-range').slider('values', [1000, 6000]);
+				$('#slider-range').slider('values', [1000, 150000]);
 			}
 			rangeActive = false;
 			applyShopFilters();
