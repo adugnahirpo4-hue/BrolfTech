@@ -1,6 +1,92 @@
 $(document).ready(function () {
 	var CART_KEY = 'ecommerceCart';
 	var MAX_QTY = 10;
+	var $hero = $('.slider').first();
+	var $heroSlides = $hero.children('[data-hero-slide]');
+
+	if ($heroSlides.length > 1) {
+		var $heroDots = $hero.find('[data-hero-dot]');
+		var $heroToggle = $hero.find('.hero-toggle');
+		var activeHeroSlide = 0;
+		var heroTimer = null;
+		var pointerInsideHero = false;
+		var focusInsideHero = false;
+		var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		var heroPaused = Boolean(reducedMotion);
+
+		function showHeroSlide(index) {
+			activeHeroSlide = (index + $heroSlides.length) % $heroSlides.length;
+			$heroSlides.removeClass('is-active').attr('aria-hidden', 'true');
+			$heroSlides.eq(activeHeroSlide).addClass('is-active').attr('aria-hidden', 'false');
+			$heroDots.removeClass('is-active').attr('aria-pressed', 'false');
+			$heroDots.eq(activeHeroSlide).addClass('is-active').attr('aria-pressed', 'true');
+			$hero.find('.hero-current').text(('0' + (activeHeroSlide + 1)).slice(-2));
+		}
+
+		function updateHeroToggle() {
+			var label = heroPaused ? 'Resume automatic slide rotation' : 'Pause automatic slide rotation';
+			$heroToggle.attr('aria-label', label);
+			$heroToggle.find('i').attr('class', heroPaused ? 'bi bi-play-fill' : 'bi bi-pause-fill');
+			$heroToggle.find('span').text(heroPaused ? 'Play' : 'Pause');
+		}
+
+		function stopHeroTimer() {
+			window.clearTimeout(heroTimer);
+			heroTimer = null;
+		}
+
+		function scheduleHeroSlide() {
+			stopHeroTimer();
+			if (heroPaused || pointerInsideHero || focusInsideHero || document.hidden) {
+				return;
+			}
+			heroTimer = window.setTimeout(function () {
+				showHeroSlide(activeHeroSlide + 1);
+				scheduleHeroSlide();
+			}, 6000);
+		}
+
+		$hero.find('.hero-previous').on('click', function () {
+			showHeroSlide(activeHeroSlide - 1);
+			scheduleHeroSlide();
+		});
+		$hero.find('.hero-next').on('click', function () {
+			showHeroSlide(activeHeroSlide + 1);
+			scheduleHeroSlide();
+		});
+		$heroDots.on('click', function () {
+			showHeroSlide(parseInt($(this).attr('data-hero-dot'), 10));
+			scheduleHeroSlide();
+		});
+		$heroToggle.on('click', function () {
+			heroPaused = !heroPaused;
+			if (!heroPaused) {
+				focusInsideHero = false;
+			}
+			updateHeroToggle();
+			scheduleHeroSlide();
+		});
+		$hero.on('mouseenter', function () {
+			pointerInsideHero = true;
+			stopHeroTimer();
+		}).on('mouseleave', function () {
+			pointerInsideHero = false;
+			scheduleHeroSlide();
+		}).on('focusin', function () {
+			focusInsideHero = true;
+			stopHeroTimer();
+		}).on('focusout', function () {
+			window.setTimeout(function () {
+				focusInsideHero = $hero.find(':focus').not('.hero-toggle').length > 0;
+				scheduleHeroSlide();
+			}, 0);
+		});
+		$(document).on('visibilitychange', scheduleHeroSlide);
+
+		showHeroSlide(0);
+		updateHeroToggle();
+		scheduleHeroSlide();
+	}
 
 	function getCart() {
 		try {

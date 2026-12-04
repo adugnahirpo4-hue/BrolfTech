@@ -127,48 +127,74 @@
 
 	<div class="container">
 		<main>
-			<div class="slider">
-				<div class="slide-1">
-					<img src="assets/images/slider/slide-1.jpg" alt="Men's Watches - Sale 40% off">
+			<section class="slider" role="region" aria-roledescription="carousel" aria-label="Featured collections">
+				<div class="slide-1 is-active" data-hero-slide role="group" aria-roledescription="slide" aria-label="1 of 5" aria-hidden="false">
+					<img src="assets/images/slider/slide-1.jpg" alt="A man wearing sunglasses and a wristwatch" fetchpriority="high">
 					<div class="slider-text">
-						<h3>Sale 40% off</h3>
-						<h2>Men's Watches</h2>
-						<a href="shop.html">Shop Now</a>
+						<h3>The details make the look</h3>
+						<h2>Find your everyday standout.</h2>
+						<p>Good watches. Easy-to-wear pieces. All the little things that make it yours.</p>
+						<a href="shop.html?search=watch">Shop watches <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
 					</div>
 				</div>
-				<div class="slide-2">
-					<img src="assets/images/slider/slide-2.jpg" alt="Women's Fashion - Sale 20% off">
+				<div class="slide-2" data-hero-slide role="group" aria-roledescription="slide" aria-label="2 of 5" aria-hidden="true">
+					<img src="assets/images/slider/slide-2.jpg" alt="A considered selection of everyday fashion accessories" loading="lazy">
 					<div class="slider-text">
-						<h3>Sale 20% off</h3>
-						<h2>Women's Fashion</h2>
-						<a href="shop.html">Shop Now</a>
+						<h3>A fresh look for every day</h3>
+						<h2>Make room for something new.</h2>
+						<p>Find the pieces you will reach for, season after season.</p>
+						<a href="shop.html">Explore the edit <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
 					</div>
 				</div>
-				<div class="slide-3">
-					<img src="assets/images/slider/slide-3.jpg" alt="Women's Collection - Sale 50% off">
+				<div class="slide-3" data-hero-slide role="group" aria-roledescription="slide" aria-label="3 of 5" aria-hidden="true">
+					<img src="assets/images/slider/slide-3.jpg" alt="A rail of carefully selected clothing in a boutique" loading="lazy">
 					<div class="slider-text">
-						<h3>Sale 50% off</h3>
-						<h2>Women's Collection</h2>
-						<a href="shop.html">Shop Now</a>
+						<h3>The new season edit</h3>
+						<h2>Good style finds its way home.</h2>
+						<p>Clothing, footwear and everyday favorites, all in one place.</p>
+						<a href="shop.html">Browse the shop <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
 					</div>
 				</div>
-				<div class="slide-4">
-					<img src="assets/images/LenovoPC.jpg" alt="Lenovo ThinkStation PC workstation">
+				<div class="slide-4" data-hero-slide role="group" aria-roledescription="slide" aria-label="4 of 5" aria-hidden="true">
+					<img src="assets/images/LenovoPC.jpg" alt="Lenovo ThinkStation workstation for work and creative projects" loading="lazy">
 					<div class="slider-text">
-						<h3>Professional Computing</h3>
-						<h2>Lenovo ThinkStation PC</h2>
-						<a href="shop.html?search=Lenovo">View Computer</a>
+						<h3>Power your next idea</h3>
+						<h2>Ready for what is next?</h2>
+						<p>Workstation picks for work, study and everything between.</p>
+						<a href="shop.html?search=Lenovo">Shop computers <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
 					</div>
 				</div>
-				<div class="slide-bicycle">
-					<img src="assets/images/Bicycle.avif" alt="Premium sport bicycle">
+				<div class="slide-bicycle" data-hero-slide role="group" aria-roledescription="slide" aria-label="5 of 5" aria-hidden="true">
+					<img src="assets/images/Bicycle.avif" alt="Sport bicycle ready for an outdoor ride" loading="lazy">
 					<div class="slider-text">
-						<h3>New Sport Collection</h3>
-						<h2>Ride Beyond Limits</h2>
-						<a href="shop.html?search=Bicycle">Explore Bicycle</a>
+						<h3>Make the long way yours</h3>
+						<h2>A little more adventure.</h2>
+						<p>Find a ride that gets you out there and keeps you moving.</p>
+						<a href="shop.html?search=Bicycle">Explore bicycles <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
 					</div>
 				</div>
-			</div> <!-- slider -->
+				<div class="hero-controls">
+					<button class="hero-arrow hero-previous" type="button" aria-label="Previous featured collection">
+						<i class="bi bi-arrow-left" aria-hidden="true"></i>
+					</button>
+					<div class="hero-counter" aria-hidden="true">
+						<span class="hero-current">01</span><span class="hero-counter-divider">/</span><span>05</span>
+					</div>
+					<div class="hero-dots" role="group" aria-label="Choose a featured collection">
+						<button class="hero-dot is-active" type="button" data-hero-dot="0" aria-label="Show featured collection 1" aria-pressed="true"></button>
+						<button class="hero-dot" type="button" data-hero-dot="1" aria-label="Show featured collection 2" aria-pressed="false"></button>
+						<button class="hero-dot" type="button" data-hero-dot="2" aria-label="Show featured collection 3" aria-pressed="false"></button>
+						<button class="hero-dot" type="button" data-hero-dot="3" aria-label="Show featured collection 4" aria-pressed="false"></button>
+						<button class="hero-dot" type="button" data-hero-dot="4" aria-label="Show featured collection 5" aria-pressed="false"></button>
+					</div>
+					<button class="hero-arrow hero-next" type="button" aria-label="Next featured collection">
+						<i class="bi bi-arrow-right" aria-hidden="true"></i>
+					</button>
+					<button class="hero-toggle" type="button" aria-label="Pause automatic slide rotation">
+						<i class="bi bi-pause-fill" aria-hidden="true"></i><span>Pause</span>
+					</button>
+				</div>
+			</section> <!-- featured collections -->
 
 			<div class="new-product-section">
 				<div class="product-section-heading">
