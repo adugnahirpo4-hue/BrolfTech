@@ -38,13 +38,17 @@ A responsive, multi-page e-commerce marketplace UI built with HTML, CSS, and Jav
 
 ## Run locally
 
-Clone the repository and open `index.html` in a browser. Alternatively, start a local static server from the project directory:
+Run the storefront from a local HTTP server so the browser can fetch the product catalog. From the project directory, start:
 
 ```bash
 python -m http.server 8000
 ```
 
-On Windows, you can use `py -m http.server 8000` if `python` is not available. Then visit [http://localhost:8000](http://localhost:8000).
+On Windows, use `py -m http.server 8000` if `python` is not available. Then visit [http://localhost:8000](http://localhost:8000). Opening the HTML files directly with `file://` prevents the browser from making the catalog requests.
+
+## Product catalog
+
+The storefront fetches product details, categories, prices, ratings, stock, and images from the public [DummyJSON Products API](https://dummyjson.com/docs/products). Its sample product prices are USD and are displayed as such; they are not converted to Ethiopian birr. Cart contents and demo orders are still stored only in the browser. The API does not provide EMAKO inventory, fulfillment, payment, or order processing.
 
 ## Deploy with GitHub Pages
 

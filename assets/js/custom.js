@@ -1,6 +1,10 @@
 $(document).ready(function () {
 	var CART_KEY = 'ecommerceCart';
 	var MAX_QTY = 10;
+	var PUBLIC_API_BASE = 'https://dummyjson.com';
+	var PRODUCT_FIELDS = 'id,title,description,category,price,rating,stock,brand,thumbnail,images';
+	var currentApiProduct = null;
+	var catalogProductById = Object.create(null);
 	var $hero = $('.slider').first();
 	var $heroSlides = $hero.children('[data-hero-slide]');
 
@@ -119,14 +123,190 @@ $(document).ready(function () {
 		return $('<div>').text(value == null ? '' : String(value)).html();
 	}
 
-	function formatPrice(price) {
+	function formatPrice(price, currency) {
+		if (currency === 'USD') {
+			return 'USD $' + Number(price).toLocaleString('en-US', {
+				minimumFractionDigits: 2,
+				maximumFractionDigits: 2
+			});
+		}
 		return 'Rs.' + Number(price).toLocaleString('en-US');
 	}
+
+	function formatCurrencyTotals(totals) {
+		var currencies = Object.keys(totals);
+		if (!currencies.length) {
+			return formatPrice(0);
+		}
+		return currencies.map(function (currency) {
+			return formatPrice(totals[currency], currency);
+		}).join(' / ');
+	}
+
+	function getCartTotals(cart) {
+		return cart.reduce(function (totals, item) {
+			var currency = item.currency || 'ETB';
+			totals[currency] = (totals[currency] || 0) + item.price * item.qty;
+			return totals;
+		}, {});
+	}
+
+	function requestCatalog(path) {
+		return fetch(PUBLIC_API_BASE + path, {
+			headers: { Accept: 'application/json' }
+		}).then(function (response) {
+			if (!response.ok) {
+				throw new Error('The public product catalog returned HTTP ' + response.status + '.');
+			}
+			return response.json();
+		});
+	}
+
+	function safeProductImage(value) {
+		try {
+			var url = new URL(value);
+			return url.protocol === 'https:' ? url.href : '';
+		} catch (error) {
+			return '';
+		}
+	}
+
+	function normalizeCatalogProduct(product) {
+		var id = Number(product && product.id);
+		var price = Number(product && product.price);
+		var image = safeProductImage(product && (product.thumbnail || (product.images && product.images[0])));
+		if (!Number.isInteger(id) || id < 1 || !product.title || !Number.isFinite(price) || !image) {
+			throw new Error('The public catalog returned incomplete product data.');
+		}
+		return {
+			id: id,
+			title: String(product.title),
+			description: String(product.description || ''),
+			category: String(product.category || 'General'),
+			price: price,
+			rating: Number(product.rating) || 0,
+			stock: Number(product.stock) || 0,
+			brand: String(product.brand || ''),
+			thumbnail: image,
+			images: Array.isArray(product.images)
+				? product.images.map(safeProductImage).filter(Boolean)
+				: [image]
+		};
+	}
+
+	function normalizeCatalogList(data) {
+		if (!data || !Array.isArray(data.products) || !Number.isFinite(Number(data.total))) {
+			throw new Error('The public catalog returned an unexpected response.');
+		}
+		return {
+			products: data.products.map(normalizeCatalogProduct),
+			total: Number(data.total)
+		};
+	}
+
+	function renderProductCards($grid, products) {
+		var cards = products.map(function (product) {
+			catalogProductById[product.id] = product;
+			var title = escapeHtml(product.title);
+			var category = escapeHtml(product.category.replace(/-/g, ' '));
+			var image = escapeHtml(product.thumbnail);
+			var productUrl = 'product.html?id=' + product.id;
+			var availability = product.stock > 0 ? 'Add to Cart' : 'Out of Stock';
+			return '<div class="product" data-product-id="' + product.id + '">' +
+				'<a href="' + productUrl + '" aria-label="View ' + title + '">' +
+					'<img src="' + image + '" alt="' + title + '" loading="lazy" decoding="async">' +
+				'</a>' +
+				'<div class="product-detail">' +
+					'<h3>' + category + '</h3>' +
+					'<h2>' + title + '</h2>' +
+					'<p class="product-rating"><i class="bi bi-star-fill" aria-hidden="true"></i> ' + product.rating.toFixed(1) + '</p>' +
+					'<p class="product-price-label">' + formatPrice(product.price, 'USD') + '</p>' +
+					'<a href="#" class="api-add-to-cart' + (product.stock > 0 ? '' : ' is-out-of-stock') +
+						'" data-product-id="' + product.id + '"' + (product.stock > 0 ? '' : ' aria-disabled="true"') +
+						'>' + availability + '</a>' +
+				'</div>' +
+			'</div>';
+		}).join('');
+		$grid.html(cards);
+	}
+
+	function setCatalogStatus($target, message, isError, retry) {
+		var $status = $('<div>', {
+			class: 'catalog-message' + (isError ? ' catalog-message-error' : ''),
+			role: isError ? 'alert' : 'status'
+		});
+		if (isError) {
+			$status.append('<i class="bi bi-cloud-exclamation" aria-hidden="true"></i>');
+		} else {
+			$status.append('<span class="catalog-spinner" aria-hidden="true"></span>');
+		}
+		$status.append($('<p>').text(message));
+		if (retry) {
+			$('<button>', { type: 'button', class: 'catalog-retry', text: 'Try again' })
+				.on('click', retry)
+				.appendTo($status);
+		}
+		$target.empty().append($status);
+	}
+
+	function markCatalogLive($section) {
+		$section.find('.catalog-live-badge').remove();
+		var $heading = $section.find('.product-section-heading h3').first();
+		if (!$heading.length) {
+			$heading = $section.find('.shop-toolbar h2').first();
+		}
+		$heading.after(
+			'<span class="catalog-live-badge"><i class="bi bi-broadcast" aria-hidden="true"></i> Public sample catalog - USD</span>'
+		);
+	}
+
+	function initializeHomeCatalog() {
+		var $sections = $('.slider').length ? $('.new-product-section').slice(0, 2) : $();
+		var $grids = $sections.find('.product-content');
+		if (!$grids.length) {
+			return;
+		}
+
+		function loadProducts() {
+			$grids.each(function () {
+				var $grid = $(this);
+				$grid.attr('aria-busy', 'true');
+				setCatalogStatus($grid, 'Loading products from the public catalog...', false);
+			});
+			requestCatalog('/products?limit=12&select=' + PRODUCT_FIELDS)
+				.then(function (data) {
+					var products = normalizeCatalogList(data).products;
+					if (!products.length) {
+						throw new Error('The public catalog did not return any products.');
+					}
+					renderProductCards($grids.eq(0), products.slice(0, 8));
+					renderProductCards($grids.eq(1), products.slice(8, 12));
+					$grids.attr('aria-busy', 'false');
+					$sections.each(function () {
+						markCatalogLive($(this));
+					});
+				})
+				.catch(function (error) {
+					console.error('Unable to load homepage products:', error);
+					$grids.each(function () {
+						var $grid = $(this);
+						$grid.attr('aria-busy', 'false');
+						setCatalogStatus($grid, 'We could not reach the public catalog. Check your connection and try again.', true, loadProducts);
+					});
+				});
+		}
+
+		loadProducts();
+	}
+
+	initializeHomeCatalog();
 
 	function addToCart(item) {
 		var cart = getCart();
 		var existing = cart.find(function (cartItem) {
-			return cartItem.name === item.name;
+			return item.id != null
+				? String(cartItem.id) === String(item.id)
+				: cartItem.name === item.name;
 		});
 
 		if (existing) {
@@ -136,7 +316,9 @@ $(document).ready(function () {
 				name: item.name,
 				price: cleanPrice(item.price),
 				qty: clampQty(item.qty),
-				image: item.image || 'assets/images/product/img1.jpg'
+				image: item.image || 'assets/images/product/img1.jpg',
+				id: item.id,
+				currency: item.currency || 'ETB'
 			});
 		}
 
@@ -211,11 +393,11 @@ $(document).ready(function () {
 			return '<tr>' +
 				'<td><img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.name) + '"></td>' +
 				'<td>' + escapeHtml(item.name) + '</td>' +
-				'<td class="center">' + formatPrice(item.price) + '</td>' +
+				'<td class="center">' + formatPrice(item.price, item.currency) + '</td>' +
 				'<td class="center">' +
 					'<input type="number" class="cart-qty" value="' + item.qty + '" min="1" max="' + MAX_QTY + '">' +
 				'</td>' +
-				'<td class="center">' + formatPrice(item.price * item.qty) +
+				'<td class="center">' + formatPrice(item.price * item.qty, item.currency) +
 					' <a href="#" class="dropdown-remove" title="Remove ' + escapeHtml(item.name) + '">&times;</a>' +
 				'</td>' +
 				'</tr>';
@@ -250,7 +432,7 @@ $(document).ready(function () {
 			return '<tr>' +
 				'<td><img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.name) + '"></td>' +
 				'<td>' + escapeHtml(item.name) + '</td>' +
-				'<td class="center">' + formatPrice(item.price) + '</td>' +
+				'<td class="center">' + formatPrice(item.price, item.currency) + '</td>' +
 				'<td class="center">' +
 					'<div class="qty">' +
 						'<div class="prev">-</div>' +
@@ -258,7 +440,7 @@ $(document).ready(function () {
 						'<div class="next">+</div>' +
 					'</div>' +
 				'</td>' +
-				'<td class="center">' + formatPrice(item.price * item.qty) + '</td>' +
+				'<td class="center">' + formatPrice(item.price * item.qty, item.currency) + '</td>' +
 				'<td><a href="#" class="remove-item">Remove</a></td>' +
 				'</tr>';
 		}).join('');
@@ -271,14 +453,23 @@ $(document).ready(function () {
 		var itemCount = cart.reduce(function (total, item) {
 			return total + item.qty;
 		}, 0);
-		var total = cart.reduce(function (sum, item) {
-			return sum + item.price * item.qty;
-		}, 0);
+		var totals = getCartTotals(cart);
 
 		$('#cart-product-count').text(cart.length);
 		$('#cart-item-count').text(itemCount);
-		$('#cart-subtotal').text(formatPrice(total));
-		$('#cart-total').text(formatPrice(total));
+		$('#cart-subtotal').text(formatCurrencyTotals(totals));
+		$('#cart-total').text(formatCurrencyTotals(totals));
+	}
+
+	function getDeliveryTotals(cart) {
+		var totals = {};
+		var hasLocalCurrency = cart.some(function (item) {
+			return (item.currency || 'ETB') === 'ETB';
+		});
+		if (hasLocalCurrency) {
+			totals.ETB = 200;
+		}
+		return totals;
 	}
 
 	function renderAll() {
@@ -446,7 +637,9 @@ $(document).ready(function () {
 			savedOrders.forEach(function (order) {
 				var date = new Date(order.date);
 				var dateText = isNaN(date.getTime()) ? 'Recent order' : date.toLocaleDateString();
-				var amount = Number(order.total || 0).toLocaleString('en-US');
+				var amount = order.totalByCurrency
+					? formatCurrencyTotals(order.totalByCurrency)
+					: formatPrice(order.total || 0, order.currency);
 				$('.order-detail table tbody').prepend(
 					'<tr>' +
 						'<td>' + escapeHtml(dateText) + '</td>' +
@@ -496,7 +689,7 @@ $(document).ready(function () {
 					'<dl>' +
 						'<dt>Order date</dt><dd>' + escapeHtml($(values[0]).text()) + '</dd>' +
 						'<dt>Order reference</dt><dd>' + escapeHtml($(values[1]).text()) + '</dd>' +
-						'<dt>Amount</dt><dd>Rs.' + escapeHtml($(values[2]).text()) + '</dd>' +
+						'<dt>Amount</dt><dd>' + escapeHtml($(values[2]).text()) + '</dd>' +
 						'<dt>Payment</dt><dd>' + escapeHtml($(values[3]).text()) + '</dd>' +
 						'<dt>Status</dt><dd>' + escapeHtml($(values[4]).text()) + '</dd>' +
 					'</dl>' +
@@ -514,18 +707,27 @@ $(document).ready(function () {
 
 	if (window.location.pathname.toLowerCase().indexOf('checkout.html') !== -1) {
 		var checkoutCart = getCart();
-		var checkoutSubtotal = checkoutCart.reduce(function (sum, item) {
-			return sum + item.price * item.qty;
-		}, 0);
+		var checkoutSubtotal = getCartTotals(checkoutCart);
+		var deliveryTotals = getDeliveryTotals(checkoutCart);
+		var checkoutTotal = Object.assign({}, checkoutSubtotal);
+		Object.keys(deliveryTotals).forEach(function (currency) {
+			checkoutTotal[currency] = (checkoutTotal[currency] || 0) + deliveryTotals[currency];
+		});
+		var checkoutCurrencies = Object.keys(checkoutTotal);
 		var checkoutItemCount = checkoutCart.reduce(function (sum, item) {
 			return sum + item.qty;
 		}, 0);
-		var delivery = checkoutSubtotal > 0 ? 200 : 0;
+		var deliveryLabel = Object.keys(deliveryTotals).length
+			? formatCurrencyTotals(deliveryTotals)
+			: (checkoutCart.length ? 'Not priced for USD catalog items' : formatPrice(0));
+		if (checkoutSubtotal.USD && deliveryTotals.ETB) {
+			deliveryLabel = 'USD delivery not priced; ' + formatCurrencyTotals(deliveryTotals);
+		}
 
 		$('#checkout-item-count').text(checkoutItemCount + (checkoutItemCount === 1 ? ' item' : ' items'));
-		$('#checkout-cart-amount').text(formatPrice(checkoutSubtotal));
-		$('#checkout-delivery').text(formatPrice(delivery));
-		$('#checkout-total').text(formatPrice(checkoutSubtotal + delivery));
+		$('#checkout-cart-amount').text(formatCurrencyTotals(checkoutSubtotal));
+		$('#checkout-delivery').text(deliveryLabel);
+		$('#checkout-total').text(formatCurrencyTotals(checkoutTotal));
 
 		var profile = getAccountProfile();
 		$('#fname').val(profile.fname || '');
@@ -565,7 +767,9 @@ $(document).ready(function () {
 				ref: orderRef,
 				date: new Date().toISOString(),
 				payment: payment,
-				total: checkoutSubtotal + delivery,
+				total: checkoutCurrencies.length === 1 ? checkoutTotal[checkoutCurrencies[0]] : 0,
+				currency: checkoutCurrencies.length === 1 ? checkoutCurrencies[0] : 'MIXED',
+				totalByCurrency: checkoutTotal,
 				items: getCart()
 			};
 			var orders = [];
@@ -636,85 +840,171 @@ $(document).ready(function () {
 
 	if (window.location.pathname.toLowerCase().indexOf('shop.html') !== -1) {
 		var $shopGrid = $('.shop-catalog .product-content');
-		var $shopProducts = $shopGrid.find('.product');
+		var $categoryList = $('.shop .sidebar-widget').first().find('ul');
+		var $categoryStatus = $('#shop-category-status');
+		var shopProducts = [];
+		var shopTotal = 0;
+		var shopSkip = 0;
+		var shopPageSize = 24;
+		var shopRequest = 0;
+		var shopLoading = false;
 		var activeCategory = 'all';
+		var activeSearch = new URLSearchParams(window.location.search).get('search') || '';
 		var rangeActive = false;
-		var featuredProducts = $shopProducts.toArray();
-		var querySearch = new URLSearchParams(window.location.search).get('search');
-		if (querySearch) {
-			$('#shop-search').val(querySearch);
+		var searchTimer = null;
+		var $shopStatus = $('#shop-api-status');
+		$('#shop-search').val(activeSearch);
+
+		function renderShopCategories(categories) {
+			var links = ['<li><a href="#" class="shop-category active" data-category="all">All products</a></li>'];
+			categories.forEach(function (category) {
+				if (!category || !category.slug || !category.name) {
+					return;
+				}
+				links.push(
+					'<li><a href="#" class="shop-category" data-category="' +
+					escapeHtml(category.slug) + '">' + escapeHtml(category.name) + '</a></li>'
+				);
+			});
+			$categoryList.html(links.join(''));
+			$categoryStatus.empty();
 		}
 
-		function getProductPrice($product) {
-			return cleanPrice($product.find('.product-detail p').first().text());
+		function updatePriceRange() {
+			var maxPrice = Math.max.apply(null, shopProducts.map(function (product) {
+				return product.price;
+			}).concat([100]));
+			maxPrice = Math.ceil(maxPrice);
+			var $range = $('#slider-range');
+			if ($range.length && $range.hasClass('ui-slider')) {
+				$range.slider('option', 'max', maxPrice);
+				if (!rangeActive) {
+					$range.slider('values', [0, maxPrice]);
+					rangeActive = false;
+				}
+			}
+			$('#amount').val('USD $0 - $' + maxPrice.toLocaleString('en-US'));
 		}
 
 		function applyShopFilters() {
-			var search = ($('#shop-search').val() || '').toLowerCase().trim();
-			var $range = $('#slider-range');
+			var search = activeSearch.toLowerCase().trim();
 			var minPrice = 0;
-			var maxPrice = 150000;
-			if (rangeActive && $range.length && $range.hasClass('ui-slider')) {
-				var values = $range.slider('values');
+			var maxPrice = Infinity;
+			if (rangeActive && $('#slider-range').hasClass('ui-slider')) {
+				var values = $('#slider-range').slider('values');
 				minPrice = values[0];
 				maxPrice = values[1];
 			}
 
-			var visibleCount = 0;
-			$shopProducts.each(function () {
-				var $product = $(this);
-				var category = ($product.find('.product-detail h3').text() || '')
-					.toLowerCase()
-					.replace(/[\/]/g, ' ')
-					.replace(/\s+/g, ' ')
-					.trim();
-				var name = ($product.find('.product-detail h2').text() || '').toLowerCase();
-				var price = getProductPrice($product);
-				var categoryMatch = activeCategory === 'all' ||
-					category.indexOf(activeCategory) !== -1 ||
-					(activeCategory === 'glasses' && category.indexOf('glasses') !== -1);
-				var searchMatch = !search || (name + ' ' + category).indexOf(search) !== -1;
-				var priceMatch = price >= minPrice && price <= maxPrice;
-				var visible = categoryMatch && searchMatch && priceMatch;
-				$product.toggle(visible);
-				if (visible) visibleCount++;
+			var filtered = shopProducts.filter(function (product) {
+				var categoryMatch = activeCategory === 'all' || product.category === activeCategory;
+				var searchMatch = !search ||
+					(product.title + ' ' + product.brand + ' ' + product.category).toLowerCase().indexOf(search) !== -1;
+				return categoryMatch && searchMatch && product.price >= minPrice && product.price <= maxPrice;
 			});
-
 			var sort = $('#shop-sort').val();
-			var sorted = $shopProducts.toArray();
-			if (sort === 'featured') {
-				sorted = featuredProducts;
-			} else if (sort === 'price-low') {
-				sorted.sort(function (a, b) {
-					return getProductPrice($(a)) - getProductPrice($(b));
-				});
+			if (sort === 'price-low') {
+				filtered.sort(function (a, b) { return a.price - b.price; });
 			} else if (sort === 'price-high') {
-				sorted.sort(function (a, b) {
-					return getProductPrice($(b)) - getProductPrice($(a));
-				});
+				filtered.sort(function (a, b) { return b.price - a.price; });
 			} else if (sort === 'name') {
-				sorted.sort(function (a, b) {
-					var aName = $(a).find('h2').text();
-					var bName = $(b).find('h2').text();
-					return aName.localeCompare(bName);
-				});
+				filtered.sort(function (a, b) { return a.title.localeCompare(b.title); });
 			}
-			$shopGrid.append(sorted);
-
-			$('#shop-result-count').text(visibleCount + (visibleCount === 1 ? ' product' : ' products'));
-			$('.shop-empty').toggle(visibleCount === 0);
-			$('.load-more').toggle(visibleCount > 0);
+			renderProductCards($shopGrid, filtered);
+			var countText = filtered.length + (filtered.length === 1 ? ' product' : ' products');
+			if (shopSkip < shopTotal) {
+				countText += ' shown of ' + shopTotal;
+			}
+			$('#shop-result-count').text(countText);
+			$('.shop-empty').prop('hidden', filtered.length !== 0 || shopSkip < shopTotal);
+			$('.load-more').toggle(shopSkip < shopTotal);
+			$('.load-more a').text(shopSkip < shopTotal ? 'Load more products' : 'All products loaded');
 		}
 
-		$('.shop-category').on('click', function (e) {
+		function loadShopProducts(reset) {
+			if (shopLoading && !reset) {
+				return;
+			}
+			var requestId = ++shopRequest;
+			if (reset) {
+				shopSkip = 0;
+				shopTotal = 0;
+				shopProducts = [];
+				rangeActive = false;
+				$('.shop-empty').prop('hidden', true);
+				$('.load-more').hide();
+				$shopGrid.attr('aria-busy', 'true');
+				setCatalogStatus($shopGrid, 'Loading products from the public catalog...', false);
+			}
+			shopLoading = true;
+			$shopStatus.empty();
+			var endpoint = activeCategory === 'all'
+				? (activeSearch ? '/products/search?q=' + encodeURIComponent(activeSearch) : '/products')
+				: '/products/category/' + encodeURIComponent(activeCategory);
+			endpoint += (endpoint.indexOf('?') === -1 ? '?' : '&') +
+				'limit=' + shopPageSize + '&skip=' + shopSkip + '&select=' + PRODUCT_FIELDS;
+
+			requestCatalog(endpoint).then(function (data) {
+				if (requestId !== shopRequest) {
+					return;
+				}
+				var result = normalizeCatalogList(data);
+				shopProducts = reset ? result.products : shopProducts.concat(result.products);
+				shopTotal = result.total;
+				shopSkip += result.products.length;
+				shopLoading = false;
+				$shopGrid.attr('aria-busy', 'false');
+				updatePriceRange();
+				applyShopFilters();
+				markCatalogLive($('.shop-catalog'));
+			}).catch(function (error) {
+				if (requestId !== shopRequest) {
+					return;
+				}
+				shopLoading = false;
+				$shopGrid.attr('aria-busy', 'false');
+				console.error('Unable to load shop products:', error);
+				if (reset) {
+					setCatalogStatus($shopGrid, 'We could not reach the public catalog. Check your connection and try again.', true, function () {
+						loadShopProducts(true);
+					});
+				} else {
+					setCatalogStatus($shopStatus, 'More products could not be loaded. Please try again.', true, function () {
+						loadShopProducts(false);
+					});
+				}
+			});
+		}
+
+		function loadShopCategories() {
+			setCatalogStatus($categoryStatus, 'Loading categories...', false);
+			requestCatalog('/products/categories').then(function (categories) {
+				if (!Array.isArray(categories)) {
+					throw new Error('The public catalog returned invalid product categories.');
+				}
+				renderShopCategories(categories);
+			}).catch(function (error) {
+				console.error('Unable to load product categories:', error);
+				setCatalogStatus($categoryStatus, 'Categories could not be loaded.', true, loadShopCategories);
+			});
+		}
+		loadShopCategories();
+
+		$(document).on('click', '.shop-category', function (e) {
 			e.preventDefault();
-			activeCategory = $(this).attr('data-category');
+			activeCategory = $(this).attr('data-category') || 'all';
 			$('.shop-category').removeClass('active');
 			$(this).addClass('active');
-			applyShopFilters();
+			loadShopProducts(true);
 		});
 
-		$('#shop-search').on('input', applyShopFilters);
+		$('#shop-search').on('input', function () {
+			activeSearch = $(this).val().trim();
+			window.clearTimeout(searchTimer);
+			searchTimer = window.setTimeout(function () {
+				loadShopProducts(true);
+			}, 300);
+		});
 		$('#shop-sort').on('change', applyShopFilters);
 		$('#slider-range').on('slide slidechange', function () {
 			rangeActive = true;
@@ -727,22 +1017,122 @@ $(document).ready(function () {
 			$('#shop-search').val('');
 			$('#shop-sort').val('featured');
 			if ($('#slider-range').hasClass('ui-slider')) {
-				$('#slider-range').slider('values', [1000, 150000]);
+				$('#slider-range').slider('values', [0, $('#slider-range').slider('option', 'max')]);
 			}
 			rangeActive = false;
-			applyShopFilters();
+			loadShopProducts(true);
 		});
 
 		$('.load-more a').on('click', function (e) {
 			e.preventDefault();
-			showToast('You have seen all available products');
+			loadShopProducts(false);
 		});
 
-		applyShopFilters();
+		loadShopProducts(true);
 	}
 
 	if (window.location.pathname.toLowerCase().indexOf('product.html') !== -1) {
-		$('.small-img a').on('click', function (e) {
+		var $productPage = $('.single-product');
+		var $productStatus = $('#product-api-status');
+		var $recommendations = $('.single-product').closest('main').find('.new-product-section').first();
+		$productPage.hide();
+		$('.product-long-description').hide();
+		$recommendations.hide();
+		setCatalogStatus($productStatus, 'Loading product details from the public catalog...', false);
+
+		function renderProductDetails(product) {
+			currentApiProduct = product;
+			catalogProductById[product.id] = product;
+			document.title = 'EMAKO | ' + product.title;
+			$productStatus.empty();
+			$productPage.show();
+			$('.product-long-description').show();
+
+			$('.product-name h2').text(product.title);
+			$('.product-category-label').text(product.category.replace(/-/g, ' '));
+			$('.product-price h3').text(formatPrice(product.price, 'USD'));
+			$('.product-stock')
+				.toggleClass('out-of-stock', product.stock < 1)
+				.text(product.stock > 0 ? 'Sample API stock: ' + product.stock : 'No stock listed by sample API');
+			$('.product-description p').text(product.description);
+			$('.product-long-description p').first().text(product.description);
+			$('.product-meta p').first().html('<b>Category:</b> ' + escapeHtml(product.category.replace(/-/g, ' ')));
+			$('.larg-img img').attr({ src: product.thumbnail, alt: product.title });
+
+			var images = product.images.length ? product.images.slice() : [product.thumbnail];
+			if (images.indexOf(product.thumbnail) === -1) {
+				images.unshift(product.thumbnail);
+			}
+			$('.small-img').html(images.slice(0, 5).map(function (image, index) {
+				return '<a class="fancybox' + (index === 0 ? ' active' : '') + '" rel="group" href="' +
+					escapeHtml(image) + '"><img src="' + escapeHtml(image) + '" alt="' +
+					escapeHtml(product.title + ' image ' + (index + 1)) + '" loading="lazy"></a>';
+			}).join(''));
+
+			var $addButton = $('#cart-form input[type="submit"]');
+			$addButton.prop('disabled', product.stock < 1);
+			$('.breadcrumb ul li').last().text(product.title);
+
+			var wishlist = getWishlist();
+			productName = product.title;
+			$('.wishlist').prop('checked', wishlist.indexOf(productName) !== -1);
+		}
+
+		function loadProductDetails() {
+			var productId = Number(new URLSearchParams(window.location.search).get('id'));
+			if (!Number.isInteger(productId) || productId < 1) {
+				$('.breadcrumb ul li').last().text('Product details');
+				$productPage.next('hr').hide();
+				$('.product-long-description').next('hr').hide();
+				$productStatus.empty().append(
+					$('<div>', { class: 'catalog-message catalog-message-error', role: 'alert' })
+						.append($('<i>', { class: 'bi bi-info-circle', 'aria-hidden': 'true' }))
+						.append($('<p>').text('Choose a product from the public shop to view its details.'))
+						.append($('<a>', { href: 'shop.html', text: 'Browse products' }))
+				);
+				$recommendations.hide();
+				return;
+			}
+
+			$productStatus.empty();
+			setCatalogStatus($productStatus, 'Loading product details from the public catalog...', false);
+			requestCatalog('/products/' + productId + '?select=' + PRODUCT_FIELDS)
+				.then(function (data) {
+					var product = normalizeCatalogProduct(data);
+					renderProductDetails(product);
+					loadRecommendations(product);
+				})
+				.catch(function (error) {
+					console.error('Unable to load product details:', error);
+					setCatalogStatus($productStatus, 'This product could not be loaded from the public catalog.', true, loadProductDetails);
+					$recommendations.hide();
+				});
+		}
+
+		function loadRecommendations(product) {
+			var $grid = $recommendations.find('.product-content');
+			$recommendations.show();
+			setCatalogStatus($grid, 'Finding products you may like...', false);
+			requestCatalog('/products?limit=12&select=' + PRODUCT_FIELDS)
+				.then(function (data) {
+					var recommendations = normalizeCatalogList(data).products.filter(function (item) {
+						return item.id !== product.id;
+					}).slice(0, 4);
+					if (!recommendations.length) {
+						throw new Error('No recommendations are available.');
+					}
+					renderProductCards($grid, recommendations);
+					markCatalogLive($recommendations);
+				})
+				.catch(function (error) {
+					console.error('Unable to load product recommendations:', error);
+					setCatalogStatus($grid, 'Recommended products could not be loaded.', true, function () {
+						loadRecommendations(product);
+					});
+				});
+		}
+
+		$(document).on('click', '.small-img a', function (e) {
 			e.preventDefault();
 			e.stopImmediatePropagation();
 			var image = $(this).attr('href');
@@ -818,6 +1208,8 @@ $(document).ready(function () {
 				}
 			}
 		});
+
+		loadProductDetails();
 	}
 
 	$('.mobile-menu-btn').on('click', function () {
@@ -870,18 +1262,26 @@ $(document).ready(function () {
 	});
 
 	/* Product cards */
-	$(document).on('click', '.product-detail > a', function (e) {
+	$(document).on('click', '.api-add-to-cart', function (e) {
 		e.preventDefault();
-		var $product = $(this).closest('.product');
-		var name = $product.find('h2').first().text().trim();
-		var price = $product.find('p').first().text();
-		var image = $product.find('img').first().attr('src') || 'assets/images/product/img1.jpg';
-
-		if (!name) {
+		var product = catalogProductById[Number($(this).attr('data-product-id'))];
+		if (!product) {
+			showToast('This product is no longer available. Reload the page and try again.');
+			return;
+		}
+		if (product.stock < 1) {
+			showToast('This product is currently out of stock.');
 			return;
 		}
 
-		addToCart({ name: name, price: cleanPrice(price), qty: 1, image: image });
+		addToCart({
+			id: product.id,
+			name: product.title,
+			price: product.price,
+			currency: 'USD',
+			qty: 1,
+			image: product.thumbnail
+		});
 		var $button = $(this);
 		$button.text('Added!').addClass('cart-added');
 		setTimeout(function () {
@@ -889,13 +1289,27 @@ $(document).ready(function () {
 		}, 1600);
 	});
 
+	$(document).on('click', '.product-detail > a:not(.api-add-to-cart)', function (e) {
+		e.preventDefault();
+		var $product = $(this).closest('.product');
+		var name = $product.find('h2').first().text().trim();
+		var price = $product.find('p').first().text();
+		var image = $product.find('img').first().attr('src') || 'assets/images/product/img1.jpg';
+		if (!name) {
+			return;
+		}
+		addToCart({ name: name, price: cleanPrice(price), qty: 1, image: image });
+	});
+
 	/* Product detail page */
 	$('#cart-form').on('submit', function (e) {
 		e.preventDefault();
 		var qty = clampQty($(this).find('.cart-number').val());
 		addToCart({
+			id: currentApiProduct ? currentApiProduct.id : undefined,
 			name: $('.product-name h2').text().trim() || 'Product',
-			price: cleanPrice($('.product-price h3').text()),
+			price: currentApiProduct ? currentApiProduct.price : cleanPrice($('.product-price h3').text()),
+			currency: currentApiProduct ? 'USD' : 'ETB',
 			qty: qty,
 			image: $('.larg-img img').attr('src') || 'assets/images/product/img1.jpg'
 		});

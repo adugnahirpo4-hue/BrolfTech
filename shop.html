@@ -22,14 +22,14 @@
 			    $( "#slider-range" ).slider({
 			      range: true,
 			      min: 0,
-			      max: 150000,
-			      values: [ 1000, 150000 ],
+			      max: 100,
+			      values: [ 0, 100 ],
 			      slide: function( event, ui ) {
-			        $( "#amount" ).val( "Rs." + ui.values[ 0 ] + " - Rs." + ui.values[ 1 ] );
+			        $( "#amount" ).val( "USD $" + ui.values[ 0 ] + " - $" + ui.values[ 1 ] );
 			      }
 			    });
-			    $( "#amount" ).val( "Rs." + $( "#slider-range" ).slider( "values", 0 ) +
-			      " - Rs." + $( "#slider-range" ).slider( "values", 1 ) );
+			    $( "#amount" ).val( "USD $" + $( "#slider-range" ).slider( "values", 0 ) +
+			      " - $" + $( "#slider-range" ).slider( "values", 1 ) );
 			});
 		 </script>
  	</head>
@@ -154,20 +154,8 @@
 				<div class="sidebar">
 					<div class="sidebar-widget">
 						<h3>Category</h3>
-						<ul>
-							<li><a href="#" class="shop-category active" data-category="all">All Products</a></li>
-							<li><a href="#" class="shop-category" data-category="men's clothes">Men's Clothes</a></li>
-							<li><a href="#" class="shop-category" data-category="men's shoes">Men's Shoes</a></li>
-							<li><a href="#" class="shop-category" data-category="men's watches">Men's Watches</a></li>
-							<li><a href="#" class="shop-category" data-category="women's handbags">Women's Handbags</a></li>
-							<li><a href="#" class="shop-category" data-category="glasses">Women's Glasses</a></li>
-							<li><a href="#" class="shop-category" data-category="smartphones">Smartphones</a></li>
-							<li><a href="#" class="shop-category" data-category="headphones">Headphones</a></li>
-							<li><a href="#" class="shop-category" data-category="computers">Computers</a></li>
-							<li><a href="#" class="shop-category" data-category="jewellery">Jewellery</a></li>
-							<li><a href="#" class="shop-category" data-category="bicycles">Bicycles</a></li>
-
-						</ul>
+						<ul id="shop-categories"></ul>
+						<div id="shop-category-status" class="category-api-status" aria-live="polite"></div>
 					</div>
 					<div class="sidebar-widget">
 						<h3>Range Filter</h3>
@@ -181,7 +169,7 @@
 				<div class="shop-catalog">
 					<div class="shop-toolbar">
 						<div>
-							<span id="shop-result-count">8 products</span>
+							<span id="shop-result-count" aria-live="polite">Loading products...</span>
 							<h2>Browse Products</h2>
 						</div>
 						<div class="shop-controls">
@@ -201,155 +189,12 @@
 						<p>Try another category, search term, or price range.</p>
 						<button type="button" class="shop-reset">Reset filters</button>
 					</div>
-					<div class="product-content">
-					<div class="product">
-						<a href="product.html">
-							<img src="assets/images/product/img1.jpg">
-						</a>
-						<div class="product-detail">
-							<h3>Men's / Watches</h3>
-							<h2>Gray Color Men's Watch</h2>
-							<a href="#">Add to Cart</a>
-							<p>Rs.4500/-</p>
-						</div>						
-					</div>
-					<div class="product">
-						<a href="product.html">
-							<img src="assets/images/product/img2.jpg">
-						</a>
-						<div class="product-detail">
-							<h3>Men's / Pants</h3>
-							<h2>Levi's Jeans Pant</h2>
-							<a href="#">Add to Cart</a>
-							<p>Rs.2000/-</p>
-						</div>
-					</div>
-					<div class="product">
-						<a href="product.html">
-							<img src="assets/images/product/img3.jpg">
-						</a>
-						<div class="product-detail">
-							<h3>Men's / Watches</h3>
-							<h2>Black Men's Watch</h2>
-							<a href="#">Add to Cart</a>
-							<p>Rs.4000/-</p>
-						</div>
-					</div>
-					<div class="product">
-						<a href="product.html">
-							<img src="assets/images/product/img4.jpg">
-						</a>
-						<div class="product-detail">
-							<h3>Men's / Shoes</h3>
-							<h2>Nick Black Sneakers</h2>
-							<a href="#">Add to Cart</a>
-							<p>Rs.3200/-</p>
-						</div>
-					</div>
-					<div class="product">
-						<a href="product.html">
-							<img src="assets/images/product/img5.jpg">
-						</a>
-						<div class="product-detail">
-							<h3>Glasses</h3>
-							<h2>Wood Frame Sun Glass</h2>
-							<a href="#">Add to Cart</a>
-							<p>Rs.1200/-</p>
-						</div>
-					</div>
-					<div class="product">
-						<a href="product.html">
-							<img src="assets/images/product/img6.jpg">
-						</a>
-						<div class="product-detail">
-							<h3>Women's / Hand Bags</h3>
-							<h2>Leather Hand Bag</h2>
-							<a href="#">Add to Cart</a>
-							<p>Rs.3800/-</p>
-						</div>
-					</div>
-					<div class="product">
-						<a href="product.html">
-							<img src="assets/images/product/img7.jpg">
-						</a>
-						<div class="product-detail">
-							<h3>Men's / Shoes</h3>
-							<h2>Men's Sneaker</h2>
-							<a href="#">Add to Cart</a>
-							<p>Rs.3500/-</p>
-						</div>
-					</div>
-					<div class="product">
-						<a href="product.html">
-							<img src="assets/images/product/img8.jpg">
-						</a>
-						<div class="product-detail">
-							<h3>Women's / Hand Bags</h3>
-							<h2>Brown Leather Hand Bag</h2>
-							<a href="#">Add to Cart</a>
-							<p>Rs.5200/-</p>
-						</div>
-					</div>
-					<div class="product">
-						<a href="product.html">
-							<img src="assets/images/Iphone18.jpg" alt="iPhone 18 smartphone">
-						</a>
-						<div class="product-detail">
-							<h3>Electronics / Smartphones</h3>
-							<h2>iPhone 18</h2>
-							<a href="#">Add to Cart</a>
-							<p>Rs.145000/-</p>
-						</div>
-					</div>
-					<div class="product">
-						<a href="product.html">
-							<img src="assets/images/Headset.avif" alt="Wireless headset">
-						</a>
-						<div class="product-detail">
-							<h3>Electronics / Headphones</h3>
-							<h2>Wireless Headset</h2>
-							<a href="#">Add to Cart</a>
-							<p>Rs.8500/-</p>
-						</div>
-					</div>
-					<div class="product">
-						<a href="product.html">
-							<img src="assets/images/LenovoPC.jpg" alt="Lenovo ThinkStation PC">
-						</a>
-						<div class="product-detail">
-							<h3>Electronics / Computers</h3>
-							<h2>Lenovo ThinkStation PC</h2>
-							<a href="#">Add to Cart</a>
-							<p>Rs.95000/-</p>
-						</div>
-					</div>
-					<div class="product">
-						<a href="product.html">
-							<img src="assets/images/Jewellery.jpg" alt="Traditional gold jewellery set">
-						</a>
-						<div class="product-detail">
-							<h3>Accessories / Jewellery</h3>
-							<h2>Traditional Gold Jewellery Set</h2>
-							<a href="#">Add to Cart</a>
-							<p>Rs.28000/-</p>
-						</div>
-					</div>
-					<div class="product">
-						<a href="product.html">
-							<img src="assets/images/Bicycle.avif" alt="Sport bicycle">
-						</a>
-						<div class="product-detail">
-							<h3>Sports / Bicycles</h3>
-							<h2>Sport Bicycle</h2>
-							<a href="#">Add to Cart</a>
-							<p>Rs.35000/-</p>
-						</div>
-					</div>
-					</div>
+					<div class="product-content" aria-live="polite" aria-busy="true"></div>
+					<div id="shop-api-status" aria-live="polite"></div>
 				</div>
 			</div> <!-- New Product Section -->	
 			<div class="load-more">
-				<a href="#">Load More</a>
+				<a href="#">Load more products</a>
 			</div>		
 		</main> <!-- Main Area -->
 	</div>
