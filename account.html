@@ -96,26 +96,29 @@
 						</div>
 					</div>
 				</div> <!-- shop icons -->
+				<div class="mobile-menu-btn" aria-label="Toggle main menu">
+					<span></span>
+					<span></span>
+					<span></span>
+				</div>
 			</div> <!-- brand -->
 
-			<div class="menu-bar">
-				<div class="menu">
-					<ul>
-						<li><a href="index.html">Home</a></li>
-						<li><a href="shop.html">Shop</a></li>
-						<li><a href="about.html">About</a></li>
-						<li><a href="contact.html">Contact</a></li>
-					</ul>
-				</div>
-				<div class="search-bar">
-					<form>
-						<div class="form-group">
-							<input type="text" class="form-control" name="search" placeholder="Search">
-							<img src="assets/images/icons/search.png">
-						</div>
-					</form>
-				</div>
-			</div> <!-- menu -->
+			<nav aria-label="Main navigation">
+				<ul>
+					<li><a href="index.html">Home</a></li>
+					<li><a href="shop.html">Shop</a></li>
+					<li><a href="about.html">About</a></li>
+					<li><a href="contact.html">Contact</a></li>
+				</ul>
+			</nav>
+			<div class="search-bar">
+				<form>
+					<div class="form-group">
+						<input type="text" class="form-control" name="search" placeholder="Search">
+						<img src="assets/images/icons/search.png">
+					</div>
+				</form>
+			</div>
 		</div> <!-- container -->
 	</header> <!-- header -->
 
@@ -138,11 +141,42 @@
 						<label class="profile-photo-button" for="profile-photo">Change photo</label>
 						<input type="file" id="profile-photo" accept="image/*" hidden>
 					</div>
+					<div class="account-navigation-heading">
+						<div>
+							<span>YOUR SPACE</span>
+							<h3>Account menu</h3>
+						</div>
+						<i class="bi bi-grid-1x2-fill" aria-hidden="true"></i>
+					</div>
 					<ul>
-						<li><a href="account.html" class="active">Account <span>></span></a></li>
-						<li><a href="orders.html">My Orders <span>></span></a></li>
-						<li><a href="change-password.html">Change Password <span>></span></a></li>
-						<li><a href="index.html">Logout <span>></span></a></li>
+						<li>
+							<a href="account.html" class="active" aria-current="page">
+								<span class="account-nav-icon" aria-hidden="true"><i class="bi bi-person-vcard"></i></span>
+								<span class="account-nav-copy"><strong>Account</strong><small>Personal details and address</small></span>
+								<i class="bi bi-arrow-up-right account-nav-arrow" aria-hidden="true"></i>
+							</a>
+						</li>
+						<li>
+							<a href="orders.html">
+								<span class="account-nav-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+								<span class="account-nav-copy"><strong>My Orders</strong><small>Track your purchases</small></span>
+								<i class="bi bi-arrow-up-right account-nav-arrow" aria-hidden="true"></i>
+							</a>
+						</li>
+						<li>
+							<a href="change-password.html">
+								<span class="account-nav-icon" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
+								<span class="account-nav-copy"><strong>Change Password</strong><small>Keep your account secure</small></span>
+								<i class="bi bi-arrow-up-right account-nav-arrow" aria-hidden="true"></i>
+							</a>
+						</li>
+						<li>
+							<a href="index.html" class="account-nav-logout">
+								<span class="account-nav-icon" aria-hidden="true"><i class="bi bi-box-arrow-right"></i></span>
+								<span class="account-nav-copy"><strong>Logout</strong><small>Sign out of your account</small></span>
+								<i class="bi bi-arrow-up-right account-nav-arrow" aria-hidden="true"></i>
+							</a>
+						</li>
 					</ul>
 				</div>
 				<div class="account-detail">
