@@ -1123,6 +1123,18 @@ header .shop-icon .cart-item {
 	width: min(520px, calc(100vw - 32px));
 }
 
+header .shop-icon .cart-item .view-cart-link {
+	display: block;
+	margin-top: 10px;
+	padding: 9px 12px;
+	border-radius: 8px;
+	background: var(--success-green);
+	color: #fff;
+	text-align: center;
+	font-size: 13px;
+	font-weight: 600;
+}
+
 header .shop-icon .dropdown-menu ul {
 	margin: 0;
 	padding: 0;

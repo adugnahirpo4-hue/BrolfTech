@@ -106,9 +106,14 @@ $(document).ready(function () {
 
 	function renderCartDropdown() {
 		var cart = getCart();
+		var $cartDropdown = $('.shop-icon .dropdown-menu.cart-item');
 		var $tableBody = $('.shop-icon .dropdown-menu.cart-item table tbody');
 		if (!$tableBody.length) {
 			return;
+		}
+
+		if (!$cartDropdown.children('.view-cart-link').length) {
+			$cartDropdown.append('<a class="view-cart-link" href="cart.html">View full cart</a>');
 		}
 
 		if (cart.length === 0) {
