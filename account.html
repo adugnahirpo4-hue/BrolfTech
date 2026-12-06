@@ -133,8 +133,12 @@
 			</div> <!-- End of Breadcrumb-->
 
 			<section class="account-login" aria-labelledby="account-login-title">
-				<h2 id="account-login-title">Login to your account</h2>
-				<p>Sign in to view your account details and services. Each email has a separate profile stored in this browser; passwords are not verified with a server.</p>
+				<h2 id="account-login-title">Your EMAKO account</h2>
+				<p>Sign in or create an account. Demo accounts are stored only in this browser; this site has no server-side account security.</p>
+				<div class="account-auth-switch" role="group" aria-label="Choose account action">
+					<button type="button" id="show-signin" aria-pressed="true">Sign In</button>
+					<button type="button" id="show-signup" aria-pressed="false">Sign Up</button>
+				</div>
 				<form class="account-login-form">
 					<div class="form-group">
 						<label for="login-email">Email Address</label>
@@ -144,8 +148,34 @@
 						<label for="login-password">Password</label>
 						<input type="password" id="login-password" name="password" autocomplete="current-password" required>
 					</div>
-					<button type="submit">Login</button>
+					<button type="submit">Sign In</button>
 					<p class="account-form-status error" id="account-login-error" role="alert" hidden></p>
+				</form>
+				<form class="account-signup-form" hidden>
+					<div class="form-inline">
+						<div class="form-group">
+							<label for="signup-fname">First Name</label>
+							<input type="text" id="signup-fname" name="fname" autocomplete="given-name" required>
+						</div>
+						<div class="form-group">
+							<label for="signup-lname">Last Name</label>
+							<input type="text" id="signup-lname" name="lname" autocomplete="family-name" required>
+						</div>
+					</div>
+					<div class="form-group">
+						<label for="signup-email">Email Address</label>
+						<input type="email" id="signup-email" name="email" autocomplete="email" required>
+					</div>
+					<div class="form-group">
+						<label for="signup-password">Password (at least 8 characters)</label>
+						<input type="password" id="signup-password" name="password" autocomplete="new-password" minlength="8" required>
+					</div>
+					<div class="form-group">
+						<label for="signup-password-confirm">Confirm Password</label>
+						<input type="password" id="signup-password-confirm" name="password-confirm" autocomplete="new-password" minlength="8" required>
+					</div>
+					<button type="submit">Create Account</button>
+					<p class="account-form-status error" id="account-signup-error" role="alert" hidden></p>
 				</form>
 			</section>
 

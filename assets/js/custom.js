@@ -480,6 +480,7 @@ $(document).ready(function () {
 
 	var ACCOUNT_KEY = 'emakoAccountProfile';
 	var ACCOUNT_PROFILES_KEY = 'emakoAccountProfiles';
+	var ACCOUNT_USERS_KEY = 'emakoAccountUsers';
 	var ACCOUNT_SESSION_KEY = 'emakoAccountSession';
 
 	function getDefaultAccountProfile(email) {
@@ -498,6 +499,11 @@ $(document).ready(function () {
 	}
 
 	function getAccountProfile(email) {
+		email = email || localStorage.getItem(ACCOUNT_SESSION_KEY) || '';
+		if (!email) {
+			return getDefaultAccountProfile('');
+		}
+
 		var normalizedEmail = email.toLowerCase();
 		var profiles = JSON.parse(localStorage.getItem(ACCOUNT_PROFILES_KEY) || '{}');
 		var profile = profiles[normalizedEmail];
@@ -515,6 +521,50 @@ $(document).ready(function () {
 		var profiles = JSON.parse(localStorage.getItem(ACCOUNT_PROFILES_KEY) || '{}');
 		profiles[profile.email.toLowerCase()] = profile;
 		localStorage.setItem(ACCOUNT_PROFILES_KEY, JSON.stringify(profiles));
+	}
+
+	function getAccountUsers() {
+		var users = JSON.parse(localStorage.getItem(ACCOUNT_USERS_KEY) || '{}');
+		if (!users || typeof users !== 'object' || Array.isArray(users)) {
+			throw new Error('Saved account credentials are not in the expected format.');
+		}
+		return users;
+	}
+
+	function bytesToHex(bytes) {
+		return Array.prototype.map.call(new Uint8Array(bytes), function (byte) {
+			return byte.toString(16).padStart(2, '0');
+		}).join('');
+	}
+
+	function hexToBytes(hex) {
+		if (!/^(?:[0-9a-f]{2})+$/i.test(hex)) {
+			throw new Error('Saved password data is invalid.');
+		}
+		var bytes = new Uint8Array(hex.length / 2);
+		for (var i = 0; i < bytes.length; i++) {
+			bytes[i] = parseInt(hex.substr(i * 2, 2), 16);
+		}
+		return bytes;
+	}
+
+	function derivePasswordHash(password, salt) {
+		if (!window.crypto || !window.crypto.subtle || typeof TextEncoder === 'undefined') {
+			return Promise.reject(new Error('Web Crypto is unavailable.'));
+		}
+		return Promise.resolve().then(function () {
+			var passwordBytes = new TextEncoder().encode(password);
+			return window.crypto.subtle.importKey('raw', passwordBytes, 'PBKDF2', false, ['deriveBits']);
+		})
+			.then(function (key) {
+				return window.crypto.subtle.deriveBits({
+					name: 'PBKDF2',
+					salt: salt,
+					iterations: 210000,
+					hash: 'SHA-256'
+				}, key, 256);
+			})
+			.then(bytesToHex);
 	}
 
 	function applyAccountProfile(profile) {
@@ -541,6 +591,10 @@ $(document).ready(function () {
 			$('#account-login-error').text(message).prop('hidden', false);
 		}
 
+		function showSignupError(message) {
+			$('#account-signup-error').text(message).prop('hidden', false);
+		}
+
 		function showAccount(profile) {
 			applyAccountProfile(profile);
 			$('#account-login-status').text('Signed in as ' + profile.email + '.');
@@ -551,16 +605,38 @@ $(document).ready(function () {
 		function showLogin() {
 			$('.account-page').prop('hidden', true);
 			$('.account-login').prop('hidden', false);
+			setAuthMode('signin');
 		}
+
+		function setAuthMode(mode) {
+			var isSignup = mode === 'signup';
+			$('.account-login-form').prop('hidden', isSignup);
+			$('.account-signup-form').prop('hidden', !isSignup);
+			$('#show-signin').attr('aria-pressed', String(!isSignup));
+			$('#show-signup').attr('aria-pressed', String(isSignup));
+			$('#account-login-error, #account-signup-error').prop('hidden', true).text('');
+		}
+
+		$('#show-signin').on('click', function () {
+			setAuthMode('signin');
+		});
+		$('#show-signup').on('click', function () {
+			setAuthMode('signup');
+		});
 
 		var activeEmail = localStorage.getItem(ACCOUNT_SESSION_KEY);
 		if (activeEmail) {
 			try {
-				showAccount(getAccountProfile(activeEmail));
+				if (getAccountUsers()[activeEmail.toLowerCase()]) {
+					showAccount(getAccountProfile(activeEmail));
+				} else {
+					localStorage.removeItem(ACCOUNT_SESSION_KEY);
+					showLogin();
+				}
 			} catch (error) {
 				localStorage.removeItem(ACCOUNT_SESSION_KEY);
 				showLogin();
-				showLoginError('Saved account details could not be read. Please clear the saved account data and try again.');
+				showLoginError('Saved account data could not be read. Please check this browser’s storage and try again.');
 			}
 		} else {
 			showLogin();
@@ -574,15 +650,98 @@ $(document).ready(function () {
 			}
 
 			$('#account-login-error').prop('hidden', true).text('');
-			var email = $('#login-email').val().trim();
+			var email = $('#login-email').val().trim().toLowerCase();
+			var password = $('#login-password').val();
+			var user;
 			try {
-				var profile = getAccountProfile(email);
-				saveAccountProfile(profile);
-				localStorage.setItem(ACCOUNT_SESSION_KEY, email);
-				showAccount(profile);
+				user = getAccountUsers()[email];
 			} catch (error) {
-				showLoginError('Your login could not be saved in this browser. Check your browser storage settings and try again.');
+				showLoginError('Saved account data could not be read. Please check this browser’s storage and try again.');
+				return;
 			}
+			if (!user) {
+				showLoginError('No account was found for this email. Please sign up first.');
+				return;
+			}
+
+			var $submit = $(this).find('button[type="submit"]').prop('disabled', true);
+			Promise.resolve()
+				.then(function () {
+					return derivePasswordHash(password, hexToBytes(user.salt));
+				})
+				.then(function (passwordHash) {
+					if (passwordHash !== user.passwordHash) {
+						showLoginError('The email or password is incorrect.');
+						return;
+					}
+					var profile = getAccountProfile(email);
+					localStorage.setItem(ACCOUNT_SESSION_KEY, email);
+					showAccount(profile);
+				})
+				.catch(function () {
+					showLoginError('Sign in could not be completed. Check browser support and try again.');
+				})
+				.then(function () {
+					$submit.prop('disabled', false);
+				});
+		});
+
+		$('.account-signup-form').on('submit', function (e) {
+			e.preventDefault();
+			if (!this.checkValidity()) {
+				this.reportValidity();
+				return;
+			}
+
+			$('#account-signup-error').prop('hidden', true).text('');
+			var email = $('#signup-email').val().trim().toLowerCase();
+			var password = $('#signup-password').val();
+			if (password !== $('#signup-password-confirm').val()) {
+				showSignupError('Passwords do not match.');
+				return;
+			}
+
+			var users;
+			try {
+				users = getAccountUsers();
+			} catch (error) {
+				showSignupError('Saved account data could not be read. Please check this browser’s storage and try again.');
+				return;
+			}
+			if (users[email]) {
+				showSignupError('An account already exists for this email. Please sign in instead.');
+				return;
+			}
+
+			var $submit = $(this).find('button[type="submit"]').prop('disabled', true);
+			var salt;
+			try {
+				salt = window.crypto.getRandomValues(new Uint8Array(16));
+			} catch (error) {
+				$submit.prop('disabled', false);
+				showSignupError('Secure password hashing is unavailable in this browser.');
+				return;
+			}
+			derivePasswordHash(password, salt)
+				.then(function (passwordHash) {
+					var profile = getAccountProfile(email);
+					profile.fname = $('#signup-fname').val().trim();
+					profile.lname = $('#signup-lname').val().trim();
+					users[email] = {
+						salt: bytesToHex(salt),
+						passwordHash: passwordHash
+					};
+					saveAccountProfile(profile);
+					localStorage.setItem(ACCOUNT_USERS_KEY, JSON.stringify(users));
+					localStorage.setItem(ACCOUNT_SESSION_KEY, email);
+					showAccount(profile);
+				})
+				.catch(function () {
+					showSignupError('Account creation could not be completed. Check browser support and storage, then try again.');
+				})
+				.then(function () {
+					$submit.prop('disabled', false);
+				});
 		});
 
 		$('.account-detail .checkout-form').on('submit', function (e) {
@@ -601,7 +760,13 @@ $(document).ready(function () {
 			$(form).serializeArray().forEach(function (field) {
 				profile[field.name] = field.value.trim();
 			});
-			profile.image = getAccountProfile(localStorage.getItem(ACCOUNT_SESSION_KEY)).image;
+			var activeAccountEmail = localStorage.getItem(ACCOUNT_SESSION_KEY);
+			if (profile.email.toLowerCase() !== activeAccountEmail.toLowerCase()) {
+				$('.account-form-status').not('#account-login-status').remove();
+				$('<p class="account-form-status error">Your sign-in email cannot be changed here.</p>').insertAfter($(form));
+				return;
+			}
+			profile.image = getAccountProfile(activeAccountEmail).image;
 			try {
 				saveAccountProfile(profile);
 				localStorage.setItem(ACCOUNT_SESSION_KEY, profile.email);
@@ -650,7 +815,9 @@ $(document).ready(function () {
 			if (window.confirm('Log out of your EMAKO account?')) {
 				localStorage.removeItem(ACCOUNT_SESSION_KEY);
 				$('.account-login-form').trigger('reset');
+				$('.account-signup-form').trigger('reset');
 				$('#account-login-error').prop('hidden', true).text('');
+				$('#account-signup-error').prop('hidden', true).text('');
 				showLogin();
 			}
 		});
@@ -709,26 +876,53 @@ $(document).ready(function () {
 	}
 
 	if (window.location.pathname.toLowerCase().indexOf('orders.html') !== -1) {
-		try {
-			var savedOrders = JSON.parse(localStorage.getItem('emakoOrders')) || [];
-			savedOrders.forEach(function (order) {
-				var date = new Date(order.date);
-				var dateText = isNaN(date.getTime()) ? 'Recent order' : date.toLocaleDateString();
-				var amount = order.totalByCurrency
-					? formatCurrencyTotals(order.totalByCurrency)
-					: formatPrice(order.total || 0, order.currency);
-				$('.order-detail table tbody').prepend(
-					'<tr>' +
-						'<td>' + escapeHtml(dateText) + '</td>' +
-						'<td>' + escapeHtml(order.ref) + '</td>' +
-						'<td>' + escapeHtml(amount) + '</td>' +
-						'<td>' + escapeHtml(order.payment) + '</td>' +
-						'<td><span class="order-status confirmed">Confirmed</span></td>' +
-						'<td><a href="#" class="view-order">View</a></td>' +
-					'</tr>'
-				);
-			});
-		} catch (error) {}
+		var orderEmail = localStorage.getItem(ACCOUNT_SESSION_KEY);
+		var $ordersPage = $('.account-page');
+		var $ordersLogin = $('.orders-login');
+
+		if (!orderEmail) {
+			$ordersPage.prop('hidden', true);
+			$ordersLogin.prop('hidden', false);
+		} else {
+			try {
+				var accountProfile = getAccountProfile(orderEmail);
+				$('#orders-profile-name').text((accountProfile.fname + ' ' + accountProfile.lname).trim());
+				$('#orders-profile-email').text(accountProfile.email);
+				$('#orders-profile-image').attr('src', accountProfile.image || 'assets/images/product/img5.jpg');
+
+				var savedOrders = JSON.parse(localStorage.getItem('emakoOrders') || '[]');
+				if (!Array.isArray(savedOrders)) {
+					throw new Error('Saved orders are not in the expected format.');
+				}
+				var accountOrders = savedOrders.filter(function (order) {
+					return order.email && order.email.toLowerCase() === orderEmail.toLowerCase();
+				});
+				accountOrders.forEach(function (order) {
+					var date = new Date(order.date);
+					var dateText = isNaN(date.getTime()) ? 'Recent order' : date.toLocaleDateString();
+					var amount = order.totalByCurrency
+						? formatCurrencyTotals(order.totalByCurrency)
+						: formatPrice(order.total || 0, order.currency);
+					$('.order-detail table tbody').append(
+						'<tr>' +
+							'<td>' + escapeHtml(dateText) + '</td>' +
+							'<td>' + escapeHtml(order.ref) + '</td>' +
+							'<td>' + escapeHtml(amount) + '</td>' +
+							'<td>' + escapeHtml(order.payment) + '</td>' +
+							'<td><span class="order-status confirmed">Confirmed</span></td>' +
+							'<td><a href="#" class="view-order">View</a></td>' +
+						'</tr>'
+					);
+				});
+				$('#orders-empty-state').prop('hidden', accountOrders.length > 0);
+				$ordersLogin.prop('hidden', true);
+				$ordersPage.prop('hidden', false);
+			} catch (error) {
+				$ordersLogin.find('.orders-login-message').text('Your account orders could not be loaded. Please try again or return to your account.');
+				$ordersLogin.prop('hidden', false);
+				$ordersPage.prop('hidden', true);
+			}
+		}
 
 		function updateOrderSummary() {
 			var $rows = $('.order-detail table tbody tr');
@@ -778,6 +972,16 @@ $(document).ready(function () {
 		$(document).on('click', '.close-order-modal, .order-detail-modal', function (e) {
 			if (e.target === this || $(this).hasClass('close-order-modal')) {
 				$('.order-detail-modal').remove();
+			}
+		});
+
+		$('.profile > ul a').filter(function () {
+			return $(this).text().toLowerCase().indexOf('logout') !== -1;
+		}).attr('href', '#').on('click', function (e) {
+			e.preventDefault();
+			if (window.confirm('Log out of your EMAKO account?')) {
+				localStorage.removeItem(ACCOUNT_SESSION_KEY);
+				window.location.href = 'account.html';
 			}
 		});
 	}
@@ -843,6 +1047,7 @@ $(document).ready(function () {
 			var order = {
 				ref: orderRef,
 				date: new Date().toISOString(),
+				email: (localStorage.getItem(ACCOUNT_SESSION_KEY) || $('#email').val().trim()).toLowerCase(),
 				payment: payment,
 				total: checkoutCurrencies.length === 1 ? checkoutTotal[checkoutCurrencies[0]] : 0,
 				currency: checkoutCurrencies.length === 1 ? checkoutCurrencies[0] : 'MIXED',

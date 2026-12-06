@@ -136,12 +136,18 @@
 			</div> <!-- End of Breadcrumb-->
 
 
-			<div class="account-page">
+			<section class="account-login orders-login" aria-labelledby="orders-login-title">
+				<h2 id="orders-login-title">Log in to view your orders</h2>
+				<p class="orders-login-message">Sign in to your account to view its purchase history.</p>
+				<a href="account.html" class="btn">Go to login</a>
+			</section>
+
+			<div class="account-page" hidden>
 				<div class="profile">
 					<div class="profile-img">
-						<img src="assets/images/product/img5.jpg">
-						<h2>John Doe</h2>
-						<p>user@mail.com</p>
+						<img id="orders-profile-image" src="assets/images/product/img5.jpg">
+						<h2 id="orders-profile-name"></h2>
+						<p id="orders-profile-email"></p>
 					</div>
 					<ul>
 						<li><a href="account.html">Account <span>></span></a></li>
@@ -192,34 +198,10 @@
 									<th>View</th>
 								</tr>
 							</thead>
-							<tbody>
-								<tr>
-									<td>06-02-2020</td>
-									<td>61245231241</td>
-									<td>2,150</td>
-									<td>Cash</td>
-									<td><span class="order-status pending">Pending</span></td>
-									<td><a href="#" class="view-order">View</a></td>
-								</tr>
-								<tr>
-									<td>08-02-2020</td>
-									<td>612467771245</td>
-									<td>5,000</td>
-									<td>Cash</td>
-									<td><span class="order-status pending">Pending</span></td>
-									<td><a href="#" class="view-order">View</a></td>
-								</tr>
-								<tr>
-									<td>15-08-2020</td>
-									<td>612874511233</td>
-									<td>3000</td>
-									<td>Cash</td>
-									<td><span class="order-status pending">Pending</span></td>
-									<td><a href="#" class="view-order">View</a></td>
-								</tr>
-							</tbody>
+							<tbody></tbody>
 						</table>
 					</div>
+					<p id="orders-empty-state" hidden>No orders have been placed by this account yet.</p>
 				</div>
 			</div>
 		</main> <!-- Main Area -->

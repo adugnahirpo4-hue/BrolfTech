@@ -1887,7 +1887,25 @@ button:hover,
 	line-height: 1.6;
 }
 
-.account-login-form button {
+.account-auth-switch {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin-bottom: 20px;
+}
+
+.account-auth-switch button {
+	background: #eaf2e9;
+	color: var(--dark-stale-gray);
+}
+
+.account-auth-switch button[aria-pressed="true"] {
+	background: var(--success-green);
+	color: #fff;
+}
+
+.account-login-form button,
+.account-signup-form button {
 	width: 100%;
 }
 
