@@ -479,16 +479,17 @@ $(document).ready(function () {
 	}
 
 	var ACCOUNT_KEY = 'emakoAccountProfile';
+	var ACCOUNT_SESSION_KEY = 'emakoAccountSession';
 
 	function getAccountProfile() {
 		var defaults = {
-			fname: 'John',
-			lname: 'Doe',
-			email: 'john_doe@mail.com',
+			fname: '',
+			lname: '',
+			email: '',
 			cname: '',
-			country: 'ethiopia',
-			city: 'addis-ababa',
-			address: 'Bole, Addis Ababa',
+			country: '',
+			city: '',
+			address: '',
 			tel: '',
 			mobile: '',
 			image: 'assets/images/product/img5.jpg'
@@ -519,65 +520,135 @@ $(document).ready(function () {
 		}
 	}
 
-	applyAccountProfile(getAccountProfile());
-
 	if (window.location.pathname.toLowerCase().indexOf('account.html') !== -1) {
-	$('.account-detail .checkout-form').on('submit', function (e) {
-		e.preventDefault();
-		var form = this;
-		if (!form.checkValidity()) {
-			form.reportValidity();
-			return;
+		function showLoginError(message) {
+			$('#account-login-error').text(message).prop('hidden', false);
 		}
 
-		var profile = {};
-		$(form).serializeArray().forEach(function (field) {
-			profile[field.name] = field.value.trim();
-		});
-		profile.image = getAccountProfile().image;
-		localStorage.setItem(ACCOUNT_KEY, JSON.stringify(profile));
-		applyAccountProfile(profile);
-
-		$('.account-form-status').remove();
-		$('<p class="account-form-status">Profile updated successfully.</p>').insertAfter($(form));
-		showToast('Profile updated successfully');
-	});
-
-	$('#profile-photo').on('change', function () {
-		var file = this.files && this.files[0];
-		if (!file) {
-			return;
-		}
-		if (!/^image\//.test(file.type)) {
-			showToast('Please select an image file');
-			return;
+		function showAccount(profile) {
+			applyAccountProfile(profile);
+			$('#account-login-status').text('Signed in as ' + profile.email + '.');
+			$('.account-login').prop('hidden', true);
+			$('.account-page').prop('hidden', false);
 		}
 
-		var reader = new FileReader();
-		reader.onload = function () {
-			var profile = getAccountProfile();
-			profile.image = reader.result;
+		function showLogin() {
+			$('.account-page').prop('hidden', true);
+			$('.account-login').prop('hidden', false);
+		}
+
+		var activeEmail = localStorage.getItem(ACCOUNT_SESSION_KEY);
+		var currentProfile = getAccountProfile();
+		if (activeEmail && currentProfile.email.toLowerCase() === activeEmail.toLowerCase()) {
+			showAccount(currentProfile);
+		} else {
+			localStorage.removeItem(ACCOUNT_SESSION_KEY);
+			showLogin();
+		}
+
+		$('.account-login-form').on('submit', function (e) {
+			e.preventDefault();
+			if (!this.checkValidity()) {
+				this.reportValidity();
+				return;
+			}
+
+			$('#account-login-error').prop('hidden', true).text('');
+			var email = $('#login-email').val().trim();
+			var savedProfile;
+			try {
+				savedProfile = JSON.parse(localStorage.getItem(ACCOUNT_KEY));
+			} catch (error) {
+				showLoginError('Saved account details could not be read. Please clear the saved account data and try again.');
+				return;
+			}
+
+			if (savedProfile && savedProfile.email && savedProfile.email.toLowerCase() !== email.toLowerCase()) {
+				showLoginError('The email does not match the saved profile on this browser.');
+				return;
+			}
+
+			var profile = $.extend({}, getAccountProfile(), savedProfile || {}, { email: email });
 			try {
 				localStorage.setItem(ACCOUNT_KEY, JSON.stringify(profile));
-				applyAccountProfile(profile);
-				showToast('Profile photo updated');
+				localStorage.setItem(ACCOUNT_SESSION_KEY, email);
 			} catch (error) {
-				showToast('The selected photo is too large');
+				showLoginError('Your login could not be saved in this browser. Check your browser storage settings and try again.');
+				return;
 			}
-		};
-		reader.readAsDataURL(file);
-	});
-	}
+			showAccount(profile);
+		});
 
-	$('.profile > ul a').filter(function () {
-		return $(this).text().toLowerCase().indexOf('logout') !== -1;
-	}).attr('href', '#').on('click', function (e) {
-		e.preventDefault();
-		if (window.confirm('Log out of your EMAKO account?')) {
-			localStorage.removeItem(ACCOUNT_KEY);
-			window.location.href = 'index.html';
-		}
-	});
+		$('.account-detail .checkout-form').on('submit', function (e) {
+			e.preventDefault();
+			var form = this;
+			if (!localStorage.getItem(ACCOUNT_SESSION_KEY)) {
+				showLogin();
+				return;
+			}
+			if (!form.checkValidity()) {
+				form.reportValidity();
+				return;
+			}
+
+			var profile = {};
+			$(form).serializeArray().forEach(function (field) {
+				profile[field.name] = field.value.trim();
+			});
+			profile.image = getAccountProfile().image;
+			try {
+				localStorage.setItem(ACCOUNT_KEY, JSON.stringify(profile));
+				localStorage.setItem(ACCOUNT_SESSION_KEY, profile.email);
+			} catch (error) {
+				$('.account-form-status').remove();
+				$('<p class="account-form-status error">Your profile could not be saved in this browser.</p>').insertAfter($(form));
+				return;
+			}
+			applyAccountProfile(profile);
+			$('#account-login-status').text('Signed in as ' + profile.email + '.');
+
+			$('.account-form-status').not('#account-login-status').remove();
+			$('<p class="account-form-status">Profile updated successfully.</p>').insertAfter($(form));
+			showToast('Profile updated successfully');
+		});
+
+		$('#profile-photo').on('change', function () {
+			var file = this.files && this.files[0];
+			if (!file) {
+				return;
+			}
+			if (!/^image\//.test(file.type)) {
+				showToast('Please select an image file');
+				return;
+			}
+
+			var reader = new FileReader();
+			reader.onload = function () {
+				var profile = getAccountProfile();
+				profile.image = reader.result;
+				try {
+					localStorage.setItem(ACCOUNT_KEY, JSON.stringify(profile));
+					applyAccountProfile(profile);
+					showToast('Profile photo updated');
+				} catch (error) {
+					showToast('The selected photo is too large');
+				}
+			};
+			reader.readAsDataURL(file);
+		});
+
+		$('.profile > ul a').filter(function () {
+			return $(this).text().toLowerCase().indexOf('logout') !== -1;
+		}).attr('href', '#').on('click', function (e) {
+			e.preventDefault();
+			if (window.confirm('Log out of your EMAKO account?')) {
+				localStorage.removeItem(ACCOUNT_SESSION_KEY);
+				$('.account-login-form').trigger('reset');
+				$('#account-login-error').prop('hidden', true).text('');
+				showLogin();
+			}
+		});
+	}
 
 	if (window.location.pathname.toLowerCase().indexOf('change-password.html') !== -1) {
 		$(document).on('click', '.password-toggle', function () {
