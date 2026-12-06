@@ -479,13 +479,14 @@ $(document).ready(function () {
 	}
 
 	var ACCOUNT_KEY = 'emakoAccountProfile';
+	var ACCOUNT_PROFILES_KEY = 'emakoAccountProfiles';
 	var ACCOUNT_SESSION_KEY = 'emakoAccountSession';
 
-	function getAccountProfile() {
-		var defaults = {
+	function getDefaultAccountProfile(email) {
+		return {
 			fname: '',
 			lname: '',
-			email: '',
+			email: email || '',
 			cname: '',
 			country: '',
 			city: '',
@@ -494,11 +495,26 @@ $(document).ready(function () {
 			mobile: '',
 			image: 'assets/images/product/img5.jpg'
 		};
-		try {
-			return $.extend({}, defaults, JSON.parse(localStorage.getItem(ACCOUNT_KEY)) || {});
-		} catch (error) {
-			return defaults;
+	}
+
+	function getAccountProfile(email) {
+		var normalizedEmail = email.toLowerCase();
+		var profiles = JSON.parse(localStorage.getItem(ACCOUNT_PROFILES_KEY) || '{}');
+		var profile = profiles[normalizedEmail];
+
+		if (!profile) {
+			var savedProfile = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || 'null');
+			if (savedProfile && savedProfile.email && savedProfile.email.toLowerCase() === normalizedEmail) {
+				profile = savedProfile;
+			}
 		}
+		return $.extend({}, getDefaultAccountProfile(email), profile || {}, { email: email });
+	}
+
+	function saveAccountProfile(profile) {
+		var profiles = JSON.parse(localStorage.getItem(ACCOUNT_PROFILES_KEY) || '{}');
+		profiles[profile.email.toLowerCase()] = profile;
+		localStorage.setItem(ACCOUNT_PROFILES_KEY, JSON.stringify(profiles));
 	}
 
 	function applyAccountProfile(profile) {
@@ -538,11 +554,15 @@ $(document).ready(function () {
 		}
 
 		var activeEmail = localStorage.getItem(ACCOUNT_SESSION_KEY);
-		var currentProfile = getAccountProfile();
-		if (activeEmail && currentProfile.email.toLowerCase() === activeEmail.toLowerCase()) {
-			showAccount(currentProfile);
+		if (activeEmail) {
+			try {
+				showAccount(getAccountProfile(activeEmail));
+			} catch (error) {
+				localStorage.removeItem(ACCOUNT_SESSION_KEY);
+				showLogin();
+				showLoginError('Saved account details could not be read. Please clear the saved account data and try again.');
+			}
 		} else {
-			localStorage.removeItem(ACCOUNT_SESSION_KEY);
 			showLogin();
 		}
 
@@ -555,28 +575,14 @@ $(document).ready(function () {
 
 			$('#account-login-error').prop('hidden', true).text('');
 			var email = $('#login-email').val().trim();
-			var savedProfile;
 			try {
-				savedProfile = JSON.parse(localStorage.getItem(ACCOUNT_KEY));
-			} catch (error) {
-				showLoginError('Saved account details could not be read. Please clear the saved account data and try again.');
-				return;
-			}
-
-			if (savedProfile && savedProfile.email && savedProfile.email.toLowerCase() !== email.toLowerCase()) {
-				showLoginError('The email does not match the saved profile on this browser.');
-				return;
-			}
-
-			var profile = $.extend({}, getAccountProfile(), savedProfile || {}, { email: email });
-			try {
-				localStorage.setItem(ACCOUNT_KEY, JSON.stringify(profile));
+				var profile = getAccountProfile(email);
+				saveAccountProfile(profile);
 				localStorage.setItem(ACCOUNT_SESSION_KEY, email);
+				showAccount(profile);
 			} catch (error) {
 				showLoginError('Your login could not be saved in this browser. Check your browser storage settings and try again.');
-				return;
 			}
-			showAccount(profile);
 		});
 
 		$('.account-detail .checkout-form').on('submit', function (e) {
@@ -595,9 +601,9 @@ $(document).ready(function () {
 			$(form).serializeArray().forEach(function (field) {
 				profile[field.name] = field.value.trim();
 			});
-			profile.image = getAccountProfile().image;
+			profile.image = getAccountProfile(localStorage.getItem(ACCOUNT_SESSION_KEY)).image;
 			try {
-				localStorage.setItem(ACCOUNT_KEY, JSON.stringify(profile));
+				saveAccountProfile(profile);
 				localStorage.setItem(ACCOUNT_SESSION_KEY, profile.email);
 			} catch (error) {
 				$('.account-form-status').remove();
@@ -624,10 +630,10 @@ $(document).ready(function () {
 
 			var reader = new FileReader();
 			reader.onload = function () {
-				var profile = getAccountProfile();
-				profile.image = reader.result;
 				try {
-					localStorage.setItem(ACCOUNT_KEY, JSON.stringify(profile));
+					var profile = getAccountProfile(localStorage.getItem(ACCOUNT_SESSION_KEY));
+					profile.image = reader.result;
+					saveAccountProfile(profile);
 					applyAccountProfile(profile);
 					showToast('Profile photo updated');
 				} catch (error) {
