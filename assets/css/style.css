@@ -4434,10 +4434,16 @@ footer {
 
 	.about-promise {
 		gap: 18px;
+		padding: 16px;
 	}
 
 	.about-promise-copy {
 		padding: 18px 12px;
+	}
+
+	.about-promise-copy li {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 4px;
 	}
 
 	.footer-widget {
@@ -4456,6 +4462,55 @@ footer {
 }
 
 @media (max-width: 380px) {
+	header .brand {
+		gap: 8px;
+		min-width: 0;
+	}
+
+	header .logo {
+		min-width: 0;
+	}
+
+	header .logo a {
+		gap: 6px;
+	}
+
+	header .logo img {
+		width: 34px;
+		height: 34px;
+	}
+
+	.logo-text .big-logo {
+		font-size: 18px;
+	}
+
+	.logo-text .small-logo {
+		font-size: 8px;
+		letter-spacing: 0.12em;
+	}
+
+	header .shop-icon {
+		gap: 4px;
+	}
+
+	header .shop-icon > .dropdown {
+		width: 32px;
+		height: 32px;
+	}
+
+	header .shop-icon > .dropdown > img {
+		width: 19px;
+		height: 19px;
+	}
+
+	header .mobile-menu-btn {
+		padding: 4px;
+	}
+
+	header .mobile-menu-btn span {
+		width: 20px;
+	}
+
 	.product-content {
 		grid-template-columns: minmax(0, 1fr);
 	}
