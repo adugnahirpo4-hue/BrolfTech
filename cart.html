@@ -24,11 +24,16 @@
 			      max: 10000,
 			      values: [ 1000, 3000 ],
 			      slide: function( event, ui ) {
-			        $( "#amount" ).val( "Rs." + ui.values[ 0 ] + " - Rs." + ui.values[ 1 ] );
+			        $( "#amount" ).val(
+			          "ETB " + ui.values[ 0 ].toLocaleString( "en-US" ) +
+			          " - ETB " + ui.values[ 1 ].toLocaleString( "en-US" )
+			        );
 			      }
 			    });
-			    $( "#amount" ).val( "Rs." + $( "#slider-range" ).slider( "values", 0 ) +
-			      " - Rs." + $( "#slider-range" ).slider( "values", 1 ) );
+			    $( "#amount" ).val(
+			      "ETB " + $( "#slider-range" ).slider( "values", 0 ).toLocaleString( "en-US" ) +
+			      " - ETB " + $( "#slider-range" ).slider( "values", 1 ).toLocaleString( "en-US" )
+			    );
 			});
 		 </script>
   	</head>
@@ -185,8 +190,8 @@
 						<ul>
 							<li>Number of Products <span id="cart-product-count">0</span></li>
 							<li>Number of items <span id="cart-item-count">0</span></li>
-							<li>Subtotal <span id="cart-subtotal">Rs.0</span></li>
-							<li class="cart-total-row">Cart Total <span id="cart-total">Rs.0</span></li>
+							<li>Subtotal <span id="cart-subtotal">ETB 0</span></li>
+							<li class="cart-total-row">Cart Total <span id="cart-total">ETB 0</span></li>
 							<li class="cart-checkout-action"><a href="checkout.html">Proceed to Checkout</a></li>
 						</ul>
 						<div class="cart-payment-note">

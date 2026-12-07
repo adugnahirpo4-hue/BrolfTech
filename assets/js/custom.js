@@ -130,7 +130,7 @@ $(document).ready(function () {
 				maximumFractionDigits: 2
 			});
 		}
-		return 'Rs.' + Number(price).toLocaleString('en-US');
+		return 'ETB ' + Number(price).toLocaleString('en-US');
 	}
 
 	function formatCurrencyTotals(totals) {
