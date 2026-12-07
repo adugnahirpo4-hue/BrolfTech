@@ -1033,6 +1033,47 @@ header .cart-qty {
 	transition: transform 180ms ease;
 }
 
+header .cart-dropdown-qty {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+header .cart-dropdown-qty .cart-qty {
+	width: 38px;
+	min-height: 32px;
+	padding: 4px 2px;
+}
+
+header .cart-dropdown-qty-controls {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+header .cart-dropdown-qty-controls button {
+	width: 18px;
+	height: 15px;
+	padding: 0;
+	border: 1px solid var(--border-light);
+	border-radius: 3px;
+	background: #f5f8f3;
+	color: #35473d;
+	font-size: 11px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+header .cart-dropdown-qty-controls button:hover:not(:disabled) {
+	border-color: var(--success-green);
+	color: var(--success-green);
+}
+
+header .cart-dropdown-qty-controls button:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
 header .shop-icon > .dropdown:hover > img {
 	transform: translateY(-2px);
 }

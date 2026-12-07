@@ -395,7 +395,15 @@ $(document).ready(function () {
 				'<td>' + escapeHtml(item.name) + '</td>' +
 				'<td class="center">' + formatPrice(item.price, item.currency) + '</td>' +
 				'<td class="center">' +
-					'<input type="number" class="cart-qty" value="' + item.qty + '" min="1" max="' + MAX_QTY + '">' +
+					'<div class="cart-dropdown-qty">' +
+						'<input type="number" class="cart-qty" value="' + item.qty + '" min="1" max="' + MAX_QTY + '" aria-label="Quantity">' +
+						'<span class="cart-dropdown-qty-controls">' +
+							'<button type="button" class="cart-dropdown-qty-increase" aria-label="Increase quantity"' +
+								(item.qty >= MAX_QTY ? ' disabled' : '') + '>&uarr;</button>' +
+							'<button type="button" class="cart-dropdown-qty-decrease" aria-label="Decrease quantity"' +
+								(item.qty <= 1 ? ' disabled' : '') + '>&darr;</button>' +
+						'</span>' +
+					'</div>' +
 				'</td>' +
 				'<td class="center">' + formatPrice(item.price * item.qty, item.currency) +
 					' <a href="#" class="dropdown-remove" title="Remove ' + escapeHtml(item.name) + '">&times;</a>' +
@@ -1601,6 +1609,14 @@ $(document).ready(function () {
 	$(document).on('change', '.cart-qty', function () {
 		var name = $(this).closest('tr').find('td:eq(1)').text();
 		setCartQty(name, $(this).val());
+	});
+
+	$(document).on('click', '.cart-dropdown-qty-increase, .cart-dropdown-qty-decrease', function () {
+		var $row = $(this).closest('tr');
+		var $input = $row.find('.cart-qty');
+		var delta = $(this).hasClass('cart-dropdown-qty-increase') ? 1 : -1;
+		var name = $row.find('td:eq(1)').text();
+		setCartQty(name, clampQty($input.val()) + delta);
 	});
 
 	$(document).on('click', '.dropdown-remove', function (e) {
